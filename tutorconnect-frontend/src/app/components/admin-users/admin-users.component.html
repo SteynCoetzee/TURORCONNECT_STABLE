@@ -1,0 +1,148 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">User Management</h1>
+      <p class="page-subtitle">Manage all registered users and their roles</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="material-icons stat-icon teal">group</span>
+      <div><div class="stat-value">{{ users.length }}</div><div class="stat-label">Total Users</div></div>
+    </div>
+    <div class="stat-card">
+      <span class="material-icons stat-icon green">school</span>
+      <div><div class="stat-value">{{ studentCount }}</div><div class="stat-label">Students</div></div>
+    </div>
+    <div class="stat-card">
+      <span class="material-icons stat-icon orange">person_pin</span>
+      <div><div class="stat-value">{{ tutorCount }}</div><div class="stat-label">Tutors</div></div>
+    </div>
+    <div class="stat-card">
+      <span class="material-icons stat-icon purple">admin_panel_settings</span>
+      <div><div class="stat-value">{{ adminCount }}</div><div class="stat-label">Admins</div></div>
+    </div>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+  }
+
+  <!-- Filters -->
+  <div class="card">
+    <div class="filters-bar">
+      <div class="search-box">
+        <span class="material-icons">search</span>
+        <input type="text" class="search-input" placeholder="Search by name or email..." [(ngModel)]="searchQuery" (input)="applyFilters()" />
+      </div>
+      <div class="role-filters">
+        @for (role of ['All', 'Student', 'Tutor', 'Admin']; track role) {
+          <button class="filter-btn" [class.active]="filterRole === role" (click)="filterRole = role; applyFilters()">{{ role }}</button>
+        }
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state"><div class="spinner"></div><p>Loading users...</p></div>
+    } @else if (filteredUsers.length === 0) {
+      <div class="empty-state">
+        <span class="material-icons">person_off</span>
+        <p>No users found matching your filters.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Phone</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of filteredUsers; track user.user_ID) {
+
+            @if (deleteTargetId === user.user_ID) {
+              <tr class="tr-confirm">
+                <td colspan="5">
+                  <div class="tr-confirm-inner">
+                    <span class="material-icons">delete_forever</span>
+                    <div class="tr-confirm-text">
+                      <strong>Delete {{ user.firstName }} {{ user.lastName }}?</strong>
+                      <span>{{ user.email }} — All associated data may be removed. This cannot be undone.</span>
+                    </div>
+                    <div class="tr-confirm-btns">
+                      <button class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+                      <button class="btn btn-danger btn-sm" (click)="deleteUser()">Delete</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+            } @else if (roleChangeTarget?.user_ID === user.user_ID) {
+              <tr class="tr-edit">
+                <td colspan="5">
+                  <div class="tr-edit-inner">
+                    <div style="flex:1;min-width:160px">
+                      <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                      <span style="color:var(--text-muted);font-size:12px;display:block">Change role:</span>
+                    </div>
+                    <div class="role-options-inline">
+                      @for (role of roles; track role.id) {
+                        <label class="role-option-sm" [class.selected]="selectedRoleId === role.id">
+                          <input type="radio" name="roleSelect" [value]="role.id" [(ngModel)]="selectedRoleId" />
+                          {{ role.name }}
+                        </label>
+                      }
+                    </div>
+                    <div class="tr-edit-btns">
+                      <button class="btn btn-secondary btn-sm" (click)="closeRoleChange()">Cancel</button>
+                      <button class="btn btn-primary btn-sm" (click)="confirmRoleChange()" [disabled]="changingRole || selectedRoleId === user.user_Role_ID">
+                        @if (changingRole) { <span class="spinner-sm"></span> } Save
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+            } @else {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar">{{ getInitials(user) }}</div>
+                    <div>
+                      <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                      <div class="user-id">ID: {{ user.user_ID }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td><span class="badge" [class]="getRoleBadgeClass(user.roleName)">{{ user.roleName }}</span></td>
+                <td>{{ user.phone || '—' }}</td>
+                <td>
+                  <div class="action-btns">
+                    <button class="btn-icon" title="Change role" (click)="openRoleChange(user)">
+                      <span class="material-icons">manage_accounts</span>
+                    </button>
+                    <button class="btn-icon danger" title="Delete user" (click)="confirmDelete(user.user_ID)">
+                      <span class="material-icons">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+
+          }
+        </tbody>
+      </table>
+      <div class="table-footer">Showing {{ filteredUsers.length }} of {{ users.length }} users</div>
+    }
+  </div>
+</div>
+

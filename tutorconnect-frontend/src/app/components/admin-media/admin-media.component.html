@@ -1,0 +1,124 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Media Management</h1>
+      <p class="page-subtitle">Manage platform media content</p>
+    </div>
+    <button class="btn btn-primary" (click)="openForm()">
+      <span class="material-icons">add</span> Add Media
+    </button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
+  }
+  @if (errorMessage && !showForm && !editingItem) {
+    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+  }
+
+  <!-- Add Media Modal (create only) -->
+  @if (showForm && !editingItem) {
+    <div class="modal-backdrop" (click)="showForm = false">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Add Media</h3>
+          <button class="modal-close" (click)="showForm = false"><span class="material-icons">close</span></button>
+        </div>
+        <div class="modal-body">
+          @if (errorMessage) { <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div> }
+          <div class="form-group">
+            <label class="form-label">Media Name *</label>
+            <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Tutorial Video 1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">URL / Address *</label>
+            <input type="text" class="form-control" [(ngModel)]="formAddress" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="showForm = false">Cancel</button>
+          <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+            @if (saving) { <span class="spinner-sm"></span> } Save
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-state"><div class="spinner"></div><p>Loading media...</p></div>
+  } @else if (mediaItems.length === 0) {
+    <div class="empty-card">
+      <span class="material-icons">perm_media</span>
+      <h3>No media content yet</h3>
+      <p>Add images, videos, or links for the platform.</p>
+    </div>
+  } @else {
+    <div class="media-grid">
+      @for (item of mediaItems; track item.media_ID) {
+
+        <!-- Delete confirm state -->
+        @if (deleteTargetId === item.media_ID) {
+          <div class="media-card inline-confirm">
+            <span class="material-icons ic-icon">delete_forever</span>
+            <p class="ic-title">Delete Media?</p>
+            <p class="ic-msg"><strong>{{ item.media_Name }}</strong></p>
+            <p class="ic-warn">This cannot be undone.</p>
+            <div class="ic-btns">
+              <button class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+              <button class="btn btn-danger btn-sm" (click)="deleteMedia()">
+                <span class="material-icons">delete</span> Delete
+              </button>
+            </div>
+          </div>
+
+        <!-- Inline edit state -->
+        } @else if (editingItem?.media_ID === item.media_ID) {
+          <div class="media-card inline-edit">
+            <p class="inline-edit-title">Edit Media</p>
+            @if (errorMessage) {
+              <div class="alert alert-error" style="width:100%"><span class="material-icons">error</span> {{ errorMessage }}</div>
+            }
+            <div class="form-group" style="width:100%">
+              <label>Name *</label>
+              <input type="text" class="form-control" [(ngModel)]="formName" placeholder="Media name" />
+            </div>
+            <div class="form-group" style="width:100%">
+              <label>URL *</label>
+              <input type="text" class="form-control" [(ngModel)]="formAddress" placeholder="https://..." />
+            </div>
+            <div class="ic-btns">
+              <button class="btn btn-secondary btn-sm" (click)="editingItem = null; clearMessages()">Cancel</button>
+              <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving">
+                @if (saving) { <span class="spinner-sm"></span> } Save
+              </button>
+            </div>
+          </div>
+
+        <!-- Normal card state -->
+        } @else {
+          <div class="media-card">
+            <div class="media-preview">
+              @if (isImage(item.media_Address)) {
+                <img [src]="item.media_Address" [alt]="item.media_Name" />
+              } @else if (isVideo(item.media_Address)) {
+                <span class="material-icons media-type-icon">videocam</span>
+              } @else {
+                <span class="material-icons media-type-icon">link</span>
+              }
+            </div>
+            <div class="media-info">
+              <div class="media-name">{{ item.media_Name }}</div>
+              <div class="media-url">{{ item.media_Address }}</div>
+            </div>
+            <div class="media-actions">
+              <button class="btn-icon" (click)="openForm(item)"><span class="material-icons">edit</span></button>
+              <button class="btn-icon danger" (click)="confirmDelete(item.media_ID)"><span class="material-icons">delete</span></button>
+            </div>
+          </div>
+        }
+
+      }
+    </div>
+  }
+</div>

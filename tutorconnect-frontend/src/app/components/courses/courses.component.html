@@ -1,0 +1,229 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      @if (role === 'Admin') {
+        <h1 class="page-title"><span class="material-icons">menu_book</span> Module Management</h1>
+        <p class="page-subtitle">Add, edit, and remove modules. Click Manage to view tutors and materials.</p>
+      } @else if (role === 'Tutor') {
+        <h1 class="page-title"><span class="material-icons">menu_book</span> Modules</h1>
+        <p class="page-subtitle">Click an assigned module to add materials, quizzes, and assignments.</p>
+      } @else {
+        <h1 class="page-title"><span class="material-icons">menu_book</span> Modules</h1>
+        <p class="page-subtitle">Browse and enrol in modules. Click an enrolled module to view materials.</p>
+      }
+    </div>
+    @if (role === 'Admin') {
+      <button class="btn btn-primary" (click)="addNewModule()">
+        <span class="material-icons">add</span> Add Module
+      </button>
+    }
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+  }
+
+  <!-- Student tabs -->
+  @if (role === 'Student') {
+    <div class="student-tabs">
+      <button class="student-tab" [class.active]="studentTab === 'enrolled'" (click)="studentTab = 'enrolled'">
+        <span class="material-icons">bookmark</span> Enrolled
+        @if (enrolledModuleCodes.size > 0) {
+          <span class="tab-count">{{ enrolledModuleCodes.size }}</span>
+        }
+      </button>
+      <button class="student-tab" [class.active]="studentTab === 'all'" (click)="studentTab = 'all'">
+        <span class="material-icons">apps</span> All Modules
+      </button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="loading-state"><div class="spinner"></div><p>Loading modules...</p></div>
+  } @else {
+
+    <!-- ─── Admin / Tutor: show all modules ─────────────────────────────── -->
+    @if (role === 'Admin' || role === 'Tutor') {
+      @if (modules.length === 0) {
+        <div class="empty-state">
+          <span class="material-icons">library_books</span>
+          <p>No modules available yet.</p>
+        </div>
+      } @else {
+        <div class="modules-grid">
+          @for (mod of modules; track mod.module_Code; let i = $index) {
+
+            <!-- Delete confirm state -->
+            @if (deleteModuleCode === mod.module_Code) {
+              <div class="module-card delete-confirm-card">
+                <div class="delete-confirm-icon">
+                  <span class="material-icons">delete_forever</span>
+                </div>
+                <p class="delete-confirm-title">Delete Module?</p>
+                <p class="delete-confirm-msg">
+                  <strong>{{ mod.module_Code }}</strong> — {{ mod.module_Name }}
+                </p>
+                <p class="delete-confirm-warn">This cannot be undone.</p>
+                <div class="delete-confirm-actions">
+                  <button class="btn btn-secondary" (click)="deleteModuleCode = null">Cancel</button>
+                  <button class="btn btn-danger" (click)="deleteModule()">
+                    <span class="material-icons">delete</span> Delete
+                  </button>
+                </div>
+              </div>
+
+            <!-- Normal card state -->
+            } @else {
+              <div class="module-card"
+                [class.assigned]="role === 'Tutor' && assignedModuleCodes.has(mod.module_Code)"
+                (click)="role === 'Tutor' && assignedModuleCodes.has(mod.module_Code) ? openModule(mod.module_Code) : null">
+                <div class="module-header">
+                  <div class="module-icon-wrap" [style.background]="getModuleColor(i)">
+                    <span class="material-icons">menu_book</span>
+                  </div>
+                  <div class="module-badges">
+                    <span class="badge badge-teal">{{ mod.module_Code }}</span>
+                    @if (mod.module_Price > 0) {
+                      <span class="badge badge-orange">R{{ mod.module_Price }}/hr</span>
+                    }
+                    @if (role === 'Tutor') {
+                      @if (assignedModuleCodes.has(mod.module_Code)) {
+                        <span class="badge badge-green">Assigned</span>
+                      } @else {
+                        <span class="badge badge-gray">Not Assigned</span>
+                      }
+                    }
+                  </div>
+                </div>
+                <h3 class="module-name">{{ mod.module_Name }}</h3>
+                <p class="module-desc">{{ mod.module_Description }}</p>
+
+                <div class="module-footer">
+                  @if (role === 'Admin') {
+                    <div class="module-actions">
+                      <button class="btn btn-teal btn-sm" (click)="openModule(mod.module_Code)">
+                        <span class="material-icons">open_in_new</span> Manage
+                      </button>
+                      <button class="btn btn-secondary btn-sm" (click)="editModule(mod)">
+                        <span class="material-icons">edit</span> Edit
+                      </button>
+                      <button class="btn btn-danger btn-sm" (click)="deleteModuleCode = mod.module_Code">
+                        <span class="material-icons">delete</span> Delete
+                      </button>
+                    </div>
+                  } @else if (role === 'Tutor') {
+                    <span class="click-hint">
+                      @if (assignedModuleCodes.has(mod.module_Code)) {
+                        <span class="material-icons">open_in_new</span> Click to manage materials
+                      } @else {
+                        <span class="material-icons">lock</span> Not assigned — contact admin
+                      }
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+          }
+        </div>
+      }
+    }
+
+    <!-- ─── Student: Enrolled tab ─────────────────────────────────────── -->
+    @if (role === 'Student' && studentTab === 'enrolled') {
+      @if (enrolledModules.length === 0) {
+        <div class="empty-state">
+          <span class="material-icons">bookmark_border</span>
+          <p>You are not enrolled in any modules yet.</p>
+          <button class="btn btn-primary" (click)="studentTab = 'all'">Browse All Modules</button>
+        </div>
+      } @else {
+        <div class="modules-grid">
+          @for (mod of enrolledModules; track mod.module_Code; let i = $index) {
+            <div class="module-card assigned" (click)="openModule(mod.module_Code)">
+              <div class="module-header">
+                <div class="module-icon-wrap" [style.background]="getModuleColor(i)">
+                  <span class="material-icons">menu_book</span>
+                </div>
+                <div class="module-badges">
+                  <span class="badge badge-teal">{{ mod.module_Code }}</span>
+                  <span class="badge badge-green">Enrolled</span>
+                </div>
+              </div>
+              <h3 class="module-name">{{ mod.module_Name }}</h3>
+              <p class="module-desc">{{ mod.module_Description }}</p>
+              <div class="module-footer">
+                <div class="module-actions" (click)="$event.stopPropagation()">
+                  <button class="btn btn-secondary btn-sm" (click)="openModule(mod.module_Code)">
+                    <span class="material-icons">open_in_new</span> View Materials
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="unenroll(mod.module_Code)"
+                    [disabled]="unenrollingCode === mod.module_Code">
+                    @if (unenrollingCode === mod.module_Code) { <span class="spinner-sm"></span> }
+                    Unenrol
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- ─── Student: All tab ──────────────────────────────────────────── -->
+    @if (role === 'Student' && studentTab === 'all') {
+      @if (modules.length === 0) {
+        <div class="empty-state">
+          <span class="material-icons">library_books</span>
+          <p>No modules available yet.</p>
+        </div>
+      } @else {
+        <div class="modules-grid">
+          @for (mod of modules; track mod.module_Code; let i = $index) {
+            <div class="module-card" [class.assigned]="isEnrolled(mod.module_Code)">
+              <div class="module-header">
+                <div class="module-icon-wrap" [style.background]="getModuleColor(i)">
+                  <span class="material-icons">menu_book</span>
+                </div>
+                <div class="module-badges">
+                  <span class="badge badge-teal">{{ mod.module_Code }}</span>
+                  @if (mod.module_Price > 0) {
+                    <span class="badge badge-orange">R{{ mod.module_Price }}/hr</span>
+                  }
+                  @if (isEnrolled(mod.module_Code)) {
+                    <span class="badge badge-green">Enrolled</span>
+                  }
+                </div>
+              </div>
+              <h3 class="module-name">{{ mod.module_Name }}</h3>
+              <p class="module-desc">{{ mod.module_Description }}</p>
+              <div class="module-footer">
+                <div class="module-actions">
+                  @if (isEnrolled(mod.module_Code)) {
+                    <button class="btn btn-secondary btn-sm" (click)="openModule(mod.module_Code)">
+                      <span class="material-icons">open_in_new</span> View
+                    </button>
+                    <button class="btn btn-danger btn-sm" (click)="unenroll(mod.module_Code)"
+                      [disabled]="unenrollingCode === mod.module_Code">
+                      @if (unenrollingCode === mod.module_Code) { <span class="spinner-sm"></span> }
+                      Unenrol
+                    </button>
+                  } @else {
+                    <button class="btn btn-primary btn-sm" (click)="enroll(mod.module_Code)"
+                      [disabled]="enrollingCode === mod.module_Code">
+                      @if (enrollingCode === mod.module_Code) { <span class="spinner-sm"></span> }
+                      <span class="material-icons">add</span> Enrol
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</div>

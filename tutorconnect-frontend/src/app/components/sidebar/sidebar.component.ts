@@ -1,0 +1,125 @@
+import { Component, OnInit } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { AuthService } from '../../services/auth.service';
+
+interface NavItem {
+  label: string;
+  icon: string;
+  route: string;
+}
+
+interface NavSection {
+  heading?: string;
+  items: NavItem[];
+}
+
+@Component({
+  selector: 'app-sidebar',
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive, CommonModule],
+  templateUrl: './sidebar.component.html',
+  styleUrl: './sidebar.component.css'
+})
+export class SidebarComponent implements OnInit {
+  sections: NavSection[] = [];
+  role = '';
+  collapsed = false;
+
+  private studentSections: NavSection[] = [
+    {
+      heading: 'General',
+      items: [
+        { label: 'Home', icon: 'home', route: '/dashboard/home' },
+        { label: 'My Profile', icon: 'person', route: '/dashboard/user-info' },
+      ]
+    },
+    {
+      heading: 'Learning',
+      items: [
+        { label: 'Modules', icon: 'menu_book', route: '/dashboard/courses' },
+        { label: 'Announcements', icon: 'campaign', route: '/dashboard/announcements' },
+        { label: 'Calendar', icon: 'calendar_today', route: '/dashboard/calendar' },
+      ]
+    },
+    {
+      heading: 'Sessions',
+      items: [
+        { label: 'Book a Session', icon: 'schedule', route: '/dashboard/booking' },
+        { label: 'My Reviews', icon: 'star', route: '/dashboard/reviews' },
+        { label: 'Testimonials', icon: 'star_border', route: '/dashboard/testimonials' },
+      ]
+    },
+  ];
+
+  private tutorSections: NavSection[] = [
+    {
+      heading: 'General',
+      items: [
+        { label: 'Home', icon: 'home', route: '/dashboard/home' },
+        { label: 'My Profile', icon: 'person', route: '/dashboard/user-info' },
+      ]
+    },
+    {
+      heading: 'Teaching',
+      items: [
+        { label: 'Modules', icon: 'menu_book', route: '/dashboard/courses' },
+        { label: 'Announcements', icon: 'campaign', route: '/dashboard/announcements' },
+        { label: 'Calendar', icon: 'calendar_today', route: '/dashboard/calendar' },
+      ]
+    },
+    {
+      heading: 'Sessions',
+      items: [
+        { label: 'My Booking Slots', icon: 'event_available', route: '/dashboard/slots' },
+        { label: 'Log Hours', icon: 'timer', route: '/dashboard/log-hours' },
+        { label: 'Reviews', icon: 'star', route: '/dashboard/reviews' },
+      ]
+    },
+  ];
+
+  private adminSections: NavSection[] = [
+    {
+      heading: 'General',
+      items: [
+        { label: 'Home', icon: 'home', route: '/dashboard/home' },
+        { label: 'My Profile', icon: 'person', route: '/dashboard/user-info' },
+      ]
+    },
+    {
+      heading: 'Management',
+      items: [
+        { label: 'Users', icon: 'group', route: '/dashboard/users' },
+        { label: 'Modules', icon: 'menu_book', route: '/dashboard/courses' },
+        { label: 'Reports', icon: 'description', route: '/dashboard/reports' },
+        { label: 'Announcements', icon: 'campaign', route: '/dashboard/announcements' },
+      ]
+    },
+    {
+      heading: 'Content',
+      items: [
+        { label: 'FAQ', icon: 'help', route: '/dashboard/faq' },
+        { label: 'Media', icon: 'perm_media', route: '/dashboard/media' },
+        { label: 'Help Page', icon: 'support', route: '/dashboard/help' },
+        { label: 'Testimonials', icon: 'star_border', route: '/dashboard/testimonials' },
+      ]
+    },
+  ];
+
+  constructor(private authService: AuthService) {}
+
+  ngOnInit() {
+    this.role = this.authService.getCurrentUserRole();
+    if (this.role === 'Admin') {
+      this.sections = this.adminSections;
+    } else if (this.role === 'Tutor') {
+      this.sections = this.tutorSections;
+    } else {
+      this.sections = this.studentSections;
+    }
+  }
+
+  toggle() {
+    this.collapsed = !this.collapsed;
+  }
+}

@@ -1,0 +1,145 @@
+<div class="page-container">
+  <div class="page-header row-between">
+    <div>
+      <h1 class="page-title">
+        <span class="material-icons">campaign</span>
+        Module Announcements
+      </h1>
+      <p class="page-subtitle">Keep up to date with the latest announcements for your enrolled modules.</p>
+    </div>
+    <button *ngIf="canEdit" class="btn btn-primary" (click)="openCreate()">
+      <span class="material-icons">add</span>
+      New Announcement
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-msg">Loading announcements...</div>
+
+  <div *ngIf="!loading && announcements.length === 0" class="empty-state">
+    <span class="material-icons">campaign</span>
+    <p>No announcements yet.</p>
+  </div>
+
+  @for (a of announcements; track a.announcement_ID) {
+
+    @if (deletingId === a.announcement_ID) {
+      <div class="announcement-card inline-confirm">
+        <span class="material-icons ic-icon">delete_forever</span>
+        <p class="ic-title">Delete Announcement?</p>
+        <p class="ic-msg"><strong>{{ a.announcement_Name }}</strong></p>
+        <p class="ic-warn">This cannot be undone.</p>
+        <div class="ic-btns">
+          <button class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+          <button class="btn btn-danger btn-sm" (click)="confirmDelete()" [disabled]="deleting">
+            <span class="material-icons">delete</span> {{ deleting ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+
+    } @else if (editingAnnouncement?.announcement_ID === a.announcement_ID) {
+      <div class="announcement-card inline-edit">
+        <p class="inline-edit-title">Edit Announcement</p>
+        <div class="form-group">
+          <label>Module</label>
+          <input class="form-control" [(ngModel)]="editData.module_Code" name="module" />
+        </div>
+        <div class="form-group">
+          <label>Title</label>
+          <input class="form-control" [(ngModel)]="editData.announcement_Name" name="title" />
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select class="form-control" [(ngModel)]="editData.announcement_Type" name="type">
+            @for (t of types; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea class="form-control" [(ngModel)]="editData.announcement_Details" name="content" rows="3"></textarea>
+        </div>
+        <div class="ic-btns" style="justify-content:flex-end;width:100%">
+          <button class="btn btn-secondary btn-sm" (click)="cancelEdit()">Cancel</button>
+          <button class="btn btn-primary btn-sm" (click)="submitEdit()" [disabled]="updating">
+            @if (updating) { <span class="spinner-sm"></span> } Save
+          </button>
+        </div>
+      </div>
+
+    } @else {
+      <div class="announcement-card">
+        <div class="annc-top-row">
+          <div class="annc-info">
+            <h3 class="annc-title">{{ a.announcement_Name }}</h3>
+            <span class="annc-module">{{ a.module_Code }}</span>
+          </div>
+          <div class="annc-right">
+            <span [ngClass]="getBadgeClass(a.announcement_Type)">{{ a.announcement_Type }}</span>
+            <ng-container *ngIf="canEdit">
+              <button class="btn-icon" title="Edit" (click)="openEdit(a)">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-icon danger" title="Delete" (click)="openDelete(a.announcement_ID)">
+                <span class="material-icons">delete</span>
+              </button>
+            </ng-container>
+          </div>
+        </div>
+        <p class="annc-body">{{ a.announcement_Details }}</p>
+        <div class="annc-date">
+          <span class="material-icons" style="font-size:14px">calendar_today</span>
+          Posted: {{ a.date_Posted | date:'yyyy-MM-dd' }}
+        </div>
+      </div>
+    }
+
+  }
+</div>
+
+<!-- ── Create Modal ─────────────────────────────────────────────── -->
+<div class="modal-backdrop" *ngIf="showCreateModal" (click)="showCreateModal = false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">Create New Announcement</h3>
+    <form (ngSubmit)="submitCreate()">
+      <div class="form-group">
+        <label>Module</label>
+        <input class="form-control" [(ngModel)]="createData.module_Code" name="module" placeholder="e.g. INF210" required />
+      </div>
+      <div class="form-group">
+        <label>Title</label>
+        <input class="form-control" [(ngModel)]="createData.announcement_Name" name="title" placeholder="e.g. Week 5 assignment posted" required />
+      </div>
+      <div class="form-group">
+        <label>Content</label>
+        <textarea class="form-control" [(ngModel)]="createData.announcement_Details" name="content" placeholder="Announcement details..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select class="form-control" [(ngModel)]="createData.announcement_Type" name="type">
+          <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary" [disabled]="creating">
+          {{ creating ? 'Creating...' : 'Create Announcement' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="showCreateModal = false">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Error Modal ──────────────────────────────────────────────── -->
+<div class="modal-backdrop" *ngIf="showErrorModal" (click)="showErrorModal = false">
+  <div class="modal modal-sm" (click)="$event.stopPropagation()">
+    <h3 class="modal-title" style="color:var(--danger)">
+      <span class="material-icons" style="vertical-align:middle;font-size:20px">error_outline</span>
+      Error Occurred
+    </h3>
+    <p style="margin: 12px 0 20px;color:var(--text-muted)">{{ errorModalMessage }}</p>
+    <div class="modal-footer">
+      <button class="btn btn-primary" (click)="showErrorModal = false">OK</button>
+    </div>
+  </div>
+</div>

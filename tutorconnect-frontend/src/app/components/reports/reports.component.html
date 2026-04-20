@@ -1,0 +1,83 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <span class="material-icons">description</span>
+      Reports
+    </h1>
+    <p class="page-subtitle">Generate and download various reports to track student progress, attendance, and system analytics.</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <span class="material-icons" style="font-size:18px">error_outline</span>
+    {{ errorMessage }}
+  </div>
+
+  <div class="reports-layout">
+    <!-- Left: Select & Generate -->
+    <div class="card generate-card">
+      <h3 class="section-title">Select Report Type</h3>
+      <div class="form-group mt-12">
+        <label>Report Type</label>
+        <select class="form-control" [(ngModel)]="selectedReportType" name="reportType">
+          <option *ngFor="let rt of reportTypes" [value]="rt.id">{{ rt.name }}</option>
+        </select>
+      </div>
+
+      <div class="selected-report-preview" *ngIf="selectedReport">
+        <div class="preview-header">
+          <span class="material-icons preview-icon">{{ selectedReport.icon }}</span>
+          <div>
+            <div class="preview-name">{{ selectedReport.name }}</div>
+            <div class="preview-desc">{{ selectedReport.description }}</div>
+          </div>
+        </div>
+        <span class="badge badge-success" style="margin-top: 12px;">Ready to generate</span>
+      </div>
+
+      <button class="btn btn-primary btn-full mt-16" (click)="generateReport()" [disabled]="generating">
+        <span class="material-icons">download</span>
+        {{ generating ? 'Generating...' : 'Generate & Download Report' }}
+      </button>
+    </div>
+
+    <!-- Right: Available Reports -->
+    <div class="card available-card">
+      <h3 class="section-title">Available Reports</h3>
+      <div class="report-list">
+        @for (rt of reportTypes; track rt.id) {
+          <div class="report-item" [class.active]="selectedReportType === rt.id" (click)="selectedReportType = rt.id">
+            <div class="report-item-left">
+              <span class="material-icons report-icon">{{ rt.icon }}</span>
+              <div>
+                <div class="report-item-name">{{ rt.name }}</div>
+                <div class="report-item-desc">{{ rt.description }}</div>
+              </div>
+            </div>
+            <span class="badge badge-teal">Available</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Reports -->
+  <div class="card mt-20">
+    <h3 class="section-title mb-16">Recent Reports</h3>
+    <div *ngIf="recentReports.length === 0" style="color:var(--text-muted);font-size:13px">No reports generated yet.</div>
+    @for (r of recentReports; track r.name) {
+      <div class="recent-row">
+        <div class="recent-left">
+          <span class="material-icons recent-icon">{{ r.icon }}</span>
+          <div>
+            <div class="recent-name">{{ r.name }}</div>
+            <div class="recent-date">Generated on {{ r.generatedOn }}</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" (click)="downloadRecent(r)">
+          <span class="material-icons" style="font-size:14px">download</span>
+          Download
+        </button>
+      </div>
+    }
+  </div>
+</div>

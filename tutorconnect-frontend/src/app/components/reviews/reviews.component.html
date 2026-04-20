@@ -1,0 +1,183 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Reviews</h1>
+      <p class="page-subtitle">Tutor and session feedback</p>
+    </div>
+    @if (activeTab === 'tutor') {
+      <button class="btn btn-primary" (click)="showTutorForm = true; clearMessages()">
+        <span class="material-icons">add</span> Review a Tutor
+      </button>
+    } @else {
+      <button class="btn btn-primary" (click)="showSessionForm = true; clearMessages()">
+        <span class="material-icons">add</span> Review a Session
+      </button>
+    }
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'tutor'" (click)="setTab('tutor')">
+      <span class="material-icons">person</span> Tutor Reviews
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'session'" (click)="setTab('session')">
+      <span class="material-icons">event</span> Session Reviews
+    </button>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
+  }
+  @if (errorMessage) {
+    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+  }
+
+  <!-- Tutor Reviews Tab -->
+  @if (activeTab === 'tutor') {
+    @if (loading) {
+      <div class="loading-state"><div class="spinner"></div><p>Loading reviews...</p></div>
+    } @else if (tutorReviews.length === 0) {
+      <div class="empty-card">
+        <span class="material-icons">star_border</span>
+        <h3>No tutor reviews yet</h3>
+        <p>Be the first to review a tutor!</p>
+      </div>
+    } @else {
+      <div class="reviews-grid">
+        @for (review of tutorReviews; track review.tutor_Review_ID) {
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar">
+                <span class="material-icons">person</span>
+              </div>
+              <div>
+                <div class="review-title">Tutor #{{ review.tutor_ID }}</div>
+                <div class="review-subtitle">Student #{{ review.student_ID }}</div>
+              </div>
+            </div>
+            <div class="star-rating">
+              @for (star of getStars(5); track star) {
+                <span class="material-icons star" [class.filled]="star <= review.tutor_Rating">star</span>
+              }
+              <span class="rating-text">{{ review.tutor_Rating }}/5</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  <!-- Session Reviews Tab -->
+  @if (activeTab === 'session') {
+    @if (loading) {
+      <div class="loading-state"><div class="spinner"></div><p>Loading reviews...</p></div>
+    } @else if (sessionReviews.length === 0) {
+      <div class="empty-card">
+        <span class="material-icons">event_note</span>
+        <h3>No session reviews yet</h3>
+        <p>Review your completed sessions!</p>
+      </div>
+    } @else {
+      <div class="reviews-grid">
+        @for (review of sessionReviews; track review.session_Review_ID) {
+          <div class="review-card">
+            <div class="review-header">
+              <div class="review-avatar session">
+                <span class="material-icons">event</span>
+              </div>
+              <div>
+                <div class="review-title">Session #{{ review.session_ID }}</div>
+                <div class="review-subtitle">Student #{{ review.student_ID }}</div>
+              </div>
+            </div>
+            <div class="star-rating">
+              @for (star of getStars(5); track star) {
+                <span class="material-icons star" [class.filled]="star <= review.session_Rating">star</span>
+              }
+              <span class="rating-text">{{ review.session_Rating }}/5</span>
+            </div>
+            @if (review.session_Description) {
+              <p class="review-description">{{ review.session_Description }}</p>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Tutor Review Modal -->
+@if (showTutorForm) {
+  <div class="modal-backdrop" (click)="showTutorForm = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Review a Tutor</h3>
+        <button class="modal-close" (click)="showTutorForm = false"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage) {
+          <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+        }
+        <div class="form-group">
+          <label class="form-label">Tutor ID *</label>
+          <input type="number" class="form-control" [(ngModel)]="tutorIdInput" placeholder="Enter tutor ID" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating *</label>
+          <div class="rating-input">
+            @for (star of getStars(5); track star) {
+              <span class="material-icons star-input" [class.active]="star <= tutorRating" (click)="tutorRating = star">star</span>
+            }
+            <span class="rating-label">{{ tutorRating }}/5</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showTutorForm = false">Cancel</button>
+        <button class="btn btn-primary" (click)="submitTutorReview()" [disabled]="savingTutor">
+          @if (savingTutor) { <span class="spinner-sm"></span> } Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Session Review Modal -->
+@if (showSessionForm) {
+  <div class="modal-backdrop" (click)="showSessionForm = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Review a Session</h3>
+        <button class="modal-close" (click)="showSessionForm = false"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage) {
+          <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+        }
+        <div class="form-group">
+          <label class="form-label">Session ID *</label>
+          <input type="number" class="form-control" [(ngModel)]="sessionIdInput" placeholder="Enter session/booking ID" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating *</label>
+          <div class="rating-input">
+            @for (star of getStars(5); track star) {
+              <span class="material-icons star-input" [class.active]="star <= sessionRating" (click)="sessionRating = star">star</span>
+            }
+            <span class="rating-label">{{ sessionRating }}/5</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" [(ngModel)]="sessionDescription" rows="3" placeholder="Describe your session experience..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showSessionForm = false">Cancel</button>
+        <button class="btn btn-primary" (click)="submitSessionReview()" [disabled]="savingSession">
+          @if (savingSession) { <span class="spinner-sm"></span> } Submit Review
+        </button>
+      </div>
+    </div>
+  </div>
+}

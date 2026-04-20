@@ -1,0 +1,111 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">
+      <span class="material-icons">calendar_today</span>
+      My Calendar
+    </h1>
+    <p class="page-subtitle">View your booked sessions and upcoming schedule.</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    <span class="material-icons" style="font-size:18px">error_outline</span>
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" style="text-align:center;padding:40px;color:var(--text-muted)">
+    <span class="material-icons" style="font-size:32px">hourglass_top</span>
+    <p>Loading your schedule...</p>
+  </div>
+
+  <div *ngIf="!loading" class="calendar-layout">
+    <!-- Calendar Grid -->
+    <div class="card calendar-card">
+      <div class="cal-header">
+        <button class="cal-nav-btn" (click)="prevMonth()">
+          <span class="material-icons">chevron_left</span>
+        </button>
+        <h3 class="cal-month-title">{{ getMonthName() }}</h3>
+        <button class="cal-nav-btn" (click)="nextMonth()">
+          <span class="material-icons">chevron_right</span>
+        </button>
+      </div>
+
+      <div class="cal-weekdays">
+        <div *ngFor="let d of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']" class="cal-weekday">{{ d }}</div>
+      </div>
+
+      <div class="cal-grid">
+        @for (day of calendarDays; track $index) {
+          <div class="cal-day"
+               [class.cal-empty]="!day"
+               [class.cal-today]="isToday(day)"
+               [class.cal-selected]="isSelected(day)"
+               [class.cal-has-booking]="hasBooking(day)"
+               (click)="selectDay(day)">
+            <span *ngIf="day">{{ day.getDate() }}</span>
+            <span *ngIf="hasBooking(day)" class="cal-dot"></span>
+          </div>
+        }
+      </div>
+
+      <!-- Legend -->
+      <div class="cal-legend">
+        <div class="legend-item"><span class="legend-dot today-dot"></span> Today</div>
+        <div class="legend-item"><span class="legend-dot booking-dot"></span> Session booked</div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="calendar-side">
+      <!-- Selected Day Details -->
+      <div class="card" *ngIf="selectedDay">
+        <h4 class="section-title">
+          {{ selectedDay.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) }}
+        </h4>
+        <div *ngIf="dayBookings.length === 0" class="no-sessions">
+          <span class="material-icons" style="font-size:32px;color:var(--text-muted)">event_available</span>
+          <p>No sessions scheduled for this day.</p>
+          <a routerLink="/dashboard/booking" class="btn btn-primary btn-sm">
+            <span class="material-icons">add</span>
+            Book a Session
+          </a>
+        </div>
+        <div *ngFor="let b of dayBookings" class="session-card">
+          <div class="session-time">
+            <span class="material-icons">schedule</span>
+            {{ formatTime(b.slot_Time) }}
+          </div>
+          <div class="session-type">
+            <span class="badge badge-teal">{{ b.session_Type }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Sessions -->
+      <div class="card mt-16">
+        <h4 class="section-title">Upcoming Sessions</h4>
+        <div *ngIf="upcomingBookings.length === 0" class="no-sessions">
+          <span class="material-icons" style="font-size:32px;color:var(--text-muted)">event_busy</span>
+          <p>No upcoming sessions.</p>
+          <a routerLink="/dashboard/booking" class="btn btn-primary btn-sm">
+            <span class="material-icons">add</span>
+            Book a Session
+          </a>
+        </div>
+        @for (b of upcomingBookings; track b.booking_ID) {
+          <div class="upcoming-row">
+            <div class="upcoming-icon-wrap">
+              <span class="material-icons">event</span>
+            </div>
+            <div class="upcoming-info">
+              <div class="upcoming-date">
+                {{ b.slot_Date | date:'EEE, MMM d' }}
+              </div>
+              <div class="upcoming-time">{{ formatTime(b.slot_Time) }} &bull; {{ b.session_Type }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

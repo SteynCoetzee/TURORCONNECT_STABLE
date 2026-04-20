@@ -1,0 +1,159 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span class="material-icons">event_available</span>
+        My Booking Slots
+      </h1>
+      <p class="page-subtitle">Create and manage your available time slots for students to book</p>
+    </div>
+    <button class="btn btn-primary" (click)="openForm()">
+      <span class="material-icons">add</span> Add Slot
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="material-icons stat-icon teal">event_available</span>
+      <div>
+        <div class="stat-value">{{ availableSlots.length }}</div>
+        <div class="stat-label">Available</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="material-icons stat-icon orange">event_busy</span>
+      <div>
+        <div class="stat-value">{{ bookedSlots.length }}</div>
+        <div class="stat-label">Booked</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="material-icons stat-icon purple">calendar_month</span>
+      <div>
+        <div class="stat-value">{{ slots.length }}</div>
+        <div class="stat-label">Total Slots</div>
+      </div>
+    </div>
+  </div>
+
+  @if (successMessage) {
+    <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
+  }
+  @if (errorMessage && !showForm) {
+    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+  }
+
+  <!-- Slots table -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">All Slots</h2>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state"><div class="spinner"></div><p>Loading slots...</p></div>
+    } @else if (slots.length === 0) {
+      <div class="empty-state">
+        <span class="material-icons">event_note</span>
+        <p>No booking slots yet. Click "Add Slot" to create your first one.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Session Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (slot of slots; track slot.booking_Slot_ID) {
+
+            @if (deleteTargetId === slot.booking_Slot_ID) {
+              <tr class="tr-confirm">
+                <td colspan="5">
+                  <div class="tr-confirm-inner">
+                    <span class="material-icons">delete_forever</span>
+                    <div class="tr-confirm-text">
+                      <strong>Delete this slot?</strong>
+                      <span>{{ formatDate(slot.slot_Date) }} at {{ slot.slot_Time }} ({{ slot.session_Type }}). This cannot be undone.</span>
+                    </div>
+                    <div class="tr-confirm-btns">
+                      <button class="btn btn-secondary btn-sm" (click)="cancelDelete()">Cancel</button>
+                      <button class="btn btn-danger btn-sm" (click)="deleteSlot()">Delete</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              <tr>
+                <td>{{ formatDate(slot.slot_Date) }}</td>
+                <td>{{ slot.slot_Time }}</td>
+                <td>
+                  <span class="session-type-badge">{{ slot.session_Type }}</span>
+                </td>
+                <td>
+                  @if (slot.is_Booked) {
+                    <span class="badge badge-success">Booked</span>
+                  } @else {
+                    <span class="badge badge-teal">Available</span>
+                  }
+                </td>
+                <td>
+                  <button class="btn-icon danger" title="Delete slot" (click)="confirmDelete(slot.booking_Slot_ID)" [disabled]="slot.is_Booked">
+                    <span class="material-icons">delete</span>
+                  </button>
+                </td>
+              </tr>
+            }
+
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Add Slot Modal -->
+@if (showForm) {
+  <div class="modal-backdrop" (click)="showForm = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Booking Slot</h3>
+        <button class="modal-close" (click)="showForm = false"><span class="material-icons">close</span></button>
+      </div>
+      <div class="modal-body">
+        @if (errorMessage) {
+          <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
+        }
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" class="form-control" [(ngModel)]="formDate" [min]="today" />
+        </div>
+        <div class="form-group">
+          <label>Start Time *</label>
+          <input type="time" class="form-control" [(ngModel)]="formTime" />
+        </div>
+        <div class="form-group">
+          <label>Session Type *</label>
+          <select class="form-control" [(ngModel)]="formSessionType">
+            <option value="">Select type</option>
+            @for (t of sessionTypes; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showForm = false">Cancel</button>
+        <button class="btn btn-primary" (click)="saveSlot()" [disabled]="saving">
+          @if (saving) { <span class="spinner-sm"></span> }
+          Create Slot
+        </button>
+      </div>
+    </div>
+  </div>
+}
+

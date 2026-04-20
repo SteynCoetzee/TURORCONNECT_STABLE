@@ -1,0 +1,33 @@
+# ── .NET / ASP.NET Core ─────────────────────────────────────────────
+TutorConnect.API/bin/
+TutorConnect.API/obj/
+TutorConnect.API/*.user
+TutorConnect.API/appsettings.Development.json
+TutorConnect.API/.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+# ── Angular / Node ──────────────────────────────────────────────────
+tutorconnect-frontend/node_modules/
+tutorconnect-frontend/dist/
+tutorconnect-frontend/.angular/
+tutorconnect-frontend/.env
+tutorconnect-frontend/npm-debug.log*
+tutorconnect-frontend/yarn-debug.log*
+tutorconnect-frontend/yarn-error.log*
+
+# ── OS ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── IDE ─────────────────────────────────────────────────────────────
+.idea/
+*.swp
+*.swo
+
+# ── Claude Code internal files ──────────────────────────────────────
+.claude/
