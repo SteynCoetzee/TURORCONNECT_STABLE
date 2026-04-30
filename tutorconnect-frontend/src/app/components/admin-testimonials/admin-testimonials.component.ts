@@ -61,7 +61,7 @@ export class AdminTestimonialsComponent implements OnInit {
 
   loadAll() {
     this.loading = true;
-    this.http.get<TestimonialCategory[]>(`${this.apiUrl}/AdminContent/testimonial-categories`).subscribe({
+    this.http.get<TestimonialCategory[]>(`${this.apiUrl}/Testimonials/categories`).subscribe({
       next: (cats) => {
         this.categories = cats;
         this.loadPending();

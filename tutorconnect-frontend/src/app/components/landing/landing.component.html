@@ -8,29 +8,81 @@
     </div>
   </div>
   <nav class="nav-links">
-    <a routerLink="/faq" class="nav-link">FAQ</a>
     <a routerLink="/help" class="nav-link">Help</a>
+    <a routerLink="/media" class="nav-link">Media</a>
+    <a routerLink="/testimonials" class="nav-link">Testimonials</a>
   </nav>
-  <a routerLink="/login" class="btn btn-outline-primary">Login / Sign Up</a>
+  <div class="nav-auth">
+    <a routerLink="/register" class="btn btn-outline-primary">Sign Up</a>
+    <a routerLink="/login" class="btn btn-outline-primary">Login</a>
+  </div>
 </header>
 
 <!-- Hero Section -->
 <main class="hero">
   <div class="hero-content">
-    <h1 class="hero-title">Transform Your<br>Academic Journey</h1>
+    <h1 class="hero-title">Transform Your<br>Academic Journey<br>with Smith's Tutoring</h1>
     <p class="hero-text">
       Get personalized tutoring from expert instructors. Excel in your courses
       with flexible scheduling, comprehensive support, and proven teaching methods.
     </p>
     <div class="hero-actions">
       <a routerLink="/register" class="btn btn-teal">Get Started</a>
-      <a routerLink="/login" class="btn btn-secondary">Learn More</a>
+      <button class="btn btn-secondary" (click)="scrollToAbout()">Learn More</button>
     </div>
   </div>
   <div class="hero-image">
     <img
-      src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=600&auto=format&fit=crop"
+      src="Students.png"
       alt="Student celebrating graduation"
     />
   </div>
 </main>
+
+<!-- ── About the Owner ─────────────────────────────────────────── -->
+<section id="about" class="about-section">
+  <div class="about-container">
+    <div class="about-image-wrap">
+      <img
+        src="Owner.jpeg"
+        alt="Owner of Smiths Tutoring"
+        class="about-photo"
+      />
+    </div>
+    <div class="about-content">
+      <span class="about-tag">Meet the Head of Innovation</span>
+      <h2 class="about-name">Kwanda Camane</h2>
+      <p class="about-role">Data Engineer &amp; Founder</p>
+      <p class="about-desc">
+        Smith's Tutoring is a world of academic consultants with industry experience
+        and a deep love for academia. We provide tutoring and tailored services to
+        students across the EMS, EBIT, BSC, Mathematics and Engineering Faculties.
+      </p>
+      <p class="about-desc">
+        Our services extend beyond the University of Pretoria — we have proudly
+        rendered services to students at Stellenbosch University, the University of
+        Cape Town, and the University of the Witwatersrand.
+      </p>
+      <p class="about-desc">
+        Kwanda carried the company alone for 4 years with passion and dedication.
+        As demand grew and collaborators joined, Smith's Tutoring expanded into the
+        thriving academic consultancy it is today.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Development Team ───────────────────────────────────────── -->
+<section class="team-section">
+  <div class="team-container">
+    <span class="about-tag">The People Behind the Platform</span>
+    <h2 class="team-title">Our Development Team</h2>
+    <div class="team-photo-wrap">
+      <img
+        src="Team.jpg"
+        alt="TutorConnect Development Team"
+        class="team-photo"
+      />
+    </div>
+  </div>
+</section>

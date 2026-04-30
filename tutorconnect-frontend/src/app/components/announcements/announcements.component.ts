@@ -13,22 +13,20 @@ import { Announcement, AnnouncementCreate, AnnouncementUpdate } from '../../mode
   styleUrl: './announcements.component.css'
 })
 export class AnnouncementsComponent implements OnInit {
-  announcements: Announcement[] = [];
-  loading = true;
-  canEdit = false;
+  activeTab: 'website' | 'module' = 'website';
+
+  websiteAnnouncements: Announcement[] = [];
+  moduleAnnouncements: Announcement[] = [];
+  loading = false;
+  isAdmin = false;
 
   // Error modal
   showErrorModal = false;
   errorModalMessage = '';
 
-  // Create modal
-  showCreateModal = false;
-  createData: AnnouncementCreate = {
-    announcement_Name: '',
-    announcement_Details: '',
-    announcement_Type: 'Update',
-    module_Code: ''
-  };
+  // Create form (website announcements, inline at top)
+  showCreateForm = false;
+  createData: AnnouncementCreate = { announcement_Name: '', announcement_Details: '', announcement_Type: 'Update', module_Code: '' };
   creating = false;
 
   // Edit (inline)
@@ -49,53 +47,48 @@ export class AnnouncementsComponent implements OnInit {
 
   ngOnInit() {
     const role = this.authService.getCurrentUserRole();
-    this.canEdit = role === 'Admin' || role === 'Tutor';
-    this.loadAnnouncements();
+    this.isAdmin = role === 'Admin';
+    this.loadWebsite();
+    this.loadModule();
   }
 
-  loadAnnouncements() {
+  loadWebsite() {
     this.loading = true;
+    this.announcementService.getWebsiteAnnouncements().subscribe({
+      next: (data) => { this.websiteAnnouncements = data; this.loading = false; },
+      error: () => { this.loading = false; this.showError('Failed to load website announcements.'); }
+    });
+  }
+
+  loadModule() {
     this.announcementService.getAnnouncements().subscribe({
-      next: (data) => { this.announcements = data; this.loading = false; },
-      error: () => {
-        this.loading = false;
-        this.showError('Failed to load announcements.');
-      }
+      next: (data) => { this.moduleAnnouncements = data.filter(a => a.module_Code && a.module_Code.trim() !== ''); },
+      error: () => {}
     });
   }
 
   // ── Create ────────────────────────────────────────────────────────
   openCreate() {
     this.createData = { announcement_Name: '', announcement_Details: '', announcement_Type: 'Update', module_Code: '' };
-    this.showCreateModal = true;
+    this.showCreateForm = true;
+    this.editingAnnouncement = null;
   }
 
   submitCreate() {
-    if (!this.createData.announcement_Name || !this.createData.module_Code) {
-      this.showError('Module and Title are required.');
-      return;
-    }
+    if (!this.createData.announcement_Name) { this.showError('Title is required.'); return; }
     const userId = this.authService.getCurrentUserId();
-    const role = this.authService.getCurrentUserRole();
-    this.createData.tutor_ID = role === 'Tutor' ? userId ?? undefined : undefined;
-    this.createData.admin_ID = role === 'Admin' ? userId ?? undefined : undefined;
-
+    this.createData.admin_ID = userId ?? undefined;
+    this.createData.module_Code = '';
     this.creating = true;
     this.announcementService.createAnnouncement(this.createData).subscribe({
-      next: () => {
-        this.creating = false;
-        this.showCreateModal = false;
-        this.loadAnnouncements();
-      },
-      error: () => {
-        this.creating = false;
-        this.showError('Failed to create announcement.');
-      }
+      next: () => { this.creating = false; this.showCreateForm = false; this.loadWebsite(); },
+      error: () => { this.creating = false; this.showError('Failed to create announcement.'); }
     });
   }
 
   // ── Edit ──────────────────────────────────────────────────────────
   openEdit(a: Announcement) {
+    this.showCreateForm = false;
     this.editingAnnouncement = a;
     this.editData = {
       announcement_Name: a.announcement_Name,
@@ -111,44 +104,26 @@ export class AnnouncementsComponent implements OnInit {
     if (!this.editingAnnouncement) return;
     this.updating = true;
     this.announcementService.updateAnnouncement(this.editingAnnouncement.announcement_ID, this.editData).subscribe({
-      next: () => {
-        this.updating = false;
-        this.editingAnnouncement = null;
-        this.loadAnnouncements();
-      },
-      error: () => {
-        this.updating = false;
-        this.showError('Failed to update announcement.');
-      }
+      next: () => { this.updating = false; this.editingAnnouncement = null; this.loadWebsite(); },
+      error: () => { this.updating = false; this.showError('Failed to update announcement.'); }
     });
   }
 
   // ── Delete ────────────────────────────────────────────────────────
-  openDelete(id: number) { this.deletingId = id; }
-
+  openDelete(id: number) { this.deletingId = id; this.editingAnnouncement = null; this.showCreateForm = false; }
   cancelDelete() { this.deletingId = null; }
 
   confirmDelete() {
     if (this.deletingId === null) return;
     this.deleting = true;
     this.announcementService.deleteAnnouncement(this.deletingId).subscribe({
-      next: () => {
-        this.deleting = false;
-        this.deletingId = null;
-        this.loadAnnouncements();
-      },
-      error: () => {
-        this.deleting = false;
-        this.showError('Failed to delete announcement.');
-      }
+      next: () => { this.deleting = false; this.deletingId = null; this.loadWebsite(); },
+      error: () => { this.deleting = false; this.showError('Failed to delete announcement.'); }
     });
   }
 
   // ── Helpers ───────────────────────────────────────────────────────
-  showError(msg: string) {
-    this.errorModalMessage = msg;
-    this.showErrorModal = true;
-  }
+  showError(msg: string) { this.errorModalMessage = msg; this.showErrorModal = true; }
 
   getBadgeClass(type: string): string {
     const map: Record<string, string> = {

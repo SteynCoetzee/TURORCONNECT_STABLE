@@ -2,12 +2,12 @@
 
   <!-- Brand + Toggle -->
   <div class="sidebar-brand">
-    <div class="brand-avatar">ST</div>
+    <div class="brand-avatar" [class.hidden]="collapsed">ST</div>
     <div class="brand-text">
       <span class="brand-title">Smiths</span>
       <span class="brand-sub">Tutoring</span>
     </div>
-    <button class="collapse-btn" (click)="toggle()" [title]="collapsed ? 'Expand' : 'Collapse'">
+    <button class="collapse-btn" (click)="toggle()" [title]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
       <span class="material-icons">{{ collapsed ? 'chevron_right' : 'chevron_left' }}</span>
     </button>
   </div>
@@ -31,16 +31,16 @@
         }
         <ul class="nav-list">
           @for (item of section.items; track item.route) {
-            <li>
+            <li class="nav-list-item">
               <a
                 [routerLink]="item.route"
                 routerLinkActive="active"
                 class="nav-item"
-                [title]="collapsed ? item.label : ''"
               >
                 <span class="material-icons nav-icon">{{ item.icon }}</span>
                 <span class="nav-label">{{ item.label }}</span>
               </a>
+              <span class="tooltip">{{ item.label }}</span>
             </li>
           }
         </ul>

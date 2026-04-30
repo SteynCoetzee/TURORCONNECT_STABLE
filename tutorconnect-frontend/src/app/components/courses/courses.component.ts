@@ -25,14 +25,24 @@ export class CoursesComponent implements OnInit {
 
   // Admin
   deleteModuleCode: string | null = null;
+  adminTab: 'modules' | 'wishlist' = 'modules';
+  wishlistItems: { wishlist_ID: number; module_Code: string; module_Name: string; student_ID: number; date_Submitted: string; studentName: string }[] = [];
+  wishlistLoading = false;
+  dismissingId: number | null = null;
 
-  // Tutor: assigned module codes
+  // Tutor
   assignedModuleCodes = new Set<string>();
+  tutorTab: 'assigned' | 'all' = 'assigned';
+
+  get assignedModules(): Module[] {
+    return this.modules.filter(m => this.assignedModuleCodes.has(m.module_Code));
+  }
 
   // Student: tabs and enrollments
   studentTab: 'enrolled' | 'all' = 'enrolled';
   enrolledModuleCodes = new Set<string>();
-  enrollingCode = '';
+  selectedForEnroll = new Set<string>();
+  enrollingAll = false;
   unenrollingCode = '';
 
   private apiUrl = environment.apiUrl;
@@ -48,6 +58,8 @@ export class CoursesComponent implements OnInit {
       this.loadTutorAssignments();
     } else if (this.role === 'Student') {
       this.loadEnrollments();
+    } else if (this.role === 'Admin') {
+      this.loadWishlist();
     }
   }
 
@@ -86,6 +98,26 @@ export class CoursesComponent implements OnInit {
 
   addNewModule() { this.router.navigate(['/dashboard/add-module']); }
 
+  loadWishlist() {
+    this.wishlistLoading = true;
+    this.http.get<any[]>(`${this.apiUrl}/ModuleWishlist`).subscribe({
+      next: (data) => { this.wishlistItems = data; this.wishlistLoading = false; },
+      error: () => { this.wishlistLoading = false; }
+    });
+  }
+
+  dismissWishlist(id: number) {
+    this.dismissingId = id;
+    this.http.delete(`${this.apiUrl}/ModuleWishlist/${id}`).subscribe({
+      next: () => {
+        this.dismissingId = null;
+        this.successMessage = 'Wishlist item dismissed.';
+        this.loadWishlist();
+      },
+      error: () => { this.dismissingId = null; this.errorMessage = 'Failed to dismiss item.'; }
+    });
+  }
+
   editModule(mod: Module) {
     this.router.navigate(['/dashboard/add-module'], { queryParams: { moduleCode: mod.module_Code } });
   }
@@ -109,24 +141,57 @@ export class CoursesComponent implements OnInit {
   }
 
   isEnrolled(code: string): boolean { return this.enrolledModuleCodes.has(code); }
+  isSelected(code: string): boolean { return this.selectedForEnroll.has(code); }
 
-  enroll(code: string) {
-    this.enrollingCode = code;
+  toggleSelect(code: string, event: Event) {
+    event.stopPropagation();
+    if (this.selectedForEnroll.has(code)) {
+      this.selectedForEnroll.delete(code);
+    } else {
+      this.selectedForEnroll.add(code);
+    }
+    this.selectedForEnroll = new Set(this.selectedForEnroll);
+  }
+
+  clearSelection() {
+    this.selectedForEnroll = new Set();
+  }
+
+  switchTab(tab: 'enrolled' | 'all') {
+    this.studentTab = tab;
+    this.clearSelection();
+  }
+
+  enrollSelected() {
+    if (this.selectedForEnroll.size === 0) return;
+    this.enrollingAll = true;
     this.clearMessages();
-    this.http.post(`${this.apiUrl}/Enrollment/enroll`, {
-      student_ID: this.userId,
-      module_Code: code
-    }).subscribe({
-      next: () => {
-        this.enrollingCode = '';
-        this.successMessage = 'Enrolled successfully!';
-        this.loadEnrollments();
-      },
-      error: (err) => {
-        this.enrollingCode = '';
-        this.errorMessage = typeof err.error === 'string' ? err.error : 'Failed to enroll.';
-      }
-    });
+    const codes = Array.from(this.selectedForEnroll);
+    let pending = codes.length;
+    let succeeded = 0;
+
+    for (const code of codes) {
+      this.http.post(`${this.apiUrl}/Enrollment/enroll`, {
+        student_ID: this.userId,
+        module_Code: code
+      }).subscribe({
+        next: () => { succeeded++; if (--pending === 0) this.finishEnroll(succeeded, codes.length); },
+        error: () => { if (--pending === 0) this.finishEnroll(succeeded, codes.length); }
+      });
+    }
+  }
+
+  private finishEnroll(succeeded: number, total: number) {
+    this.enrollingAll = false;
+    this.clearSelection();
+    if (succeeded === total) {
+      this.successMessage = `Enrolled in ${succeeded} module${succeeded > 1 ? 's' : ''}!`;
+    } else if (succeeded > 0) {
+      this.successMessage = `Enrolled in ${succeeded} of ${total} modules. Some may already be enrolled.`;
+    } else {
+      this.errorMessage = 'Enrollment failed. You may already be enrolled in these modules.';
+    }
+    this.loadEnrollments();
   }
 
   unenroll(code: string) {

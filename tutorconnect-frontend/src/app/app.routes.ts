@@ -21,9 +21,13 @@ import { AdminMediaComponent } from './components/admin-media/admin-media.compon
 import { AdminHelpComponent } from './components/admin-help/admin-help.component';
 import { AdminTestimonialsComponent } from './components/admin-testimonials/admin-testimonials.component';
 import { BookingSlotsComponent } from './components/booking-slots/booking-slots.component';
+import { AdminLogHoursComponent } from './components/admin-log-hours/admin-log-hours.component';
 import { FaqViewerComponent } from './components/faq-viewer/faq-viewer.component';
 import { HelpViewerComponent } from './components/help-viewer/help-viewer.component';
+import { MediaViewerComponent } from './components/media-viewer/media-viewer.component';
+import { TestimonialsViewerComponent } from './components/testimonials-viewer/testimonials-viewer.component';
 import { ModuleDetailComponent } from './components/module-detail/module-detail.component';
+import { ModuleWishlistComponent } from './components/module-wishlist/module-wishlist.component';
 
 export const routes: Routes = [
   // Public routes
@@ -32,8 +36,9 @@ export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
   { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'faq', component: FaqViewerComponent },
   { path: 'help', component: HelpViewerComponent },
+  { path: 'media', component: MediaViewerComponent },
+  { path: 'testimonials', component: TestimonialsViewerComponent },
 
   // Protected dashboard routes
   {
@@ -53,6 +58,8 @@ export const routes: Routes = [
       { path: 'log-hours', component: LogHoursComponent },
       { path: 'reviews', component: ReviewsComponent },
       { path: 'slots', component: BookingSlotsComponent },
+      { path: 'faqs', component: FaqViewerComponent },
+      { path: 'wishlist', component: ModuleWishlistComponent },
       // Admin-only routes
       { path: 'reports', component: ReportsComponent },
       { path: 'users', component: AdminUsersComponent },
@@ -60,6 +67,7 @@ export const routes: Routes = [
       { path: 'media', component: AdminMediaComponent },
       { path: 'help', component: AdminHelpComponent },
       { path: 'testimonials', component: AdminTestimonialsComponent },
+      { path: 'log-hours-review', component: AdminLogHoursComponent },
     ]
   },
 

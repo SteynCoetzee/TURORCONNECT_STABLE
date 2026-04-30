@@ -123,7 +123,12 @@
         <div class="inline-form mb-16">
           <h4 class="form-section-title">{{ editingResource ? 'Edit Video Resource' : 'New Video Resource' }}</h4>
           <div class="form-group">
-            <label>Video URL</label>
+            <label>Title *</label>
+            <input class="form-control" [(ngModel)]="resourceTitle" name="resourceTitle"
+                   placeholder="e.g. Getting Started Tutorial" />
+          </div>
+          <div class="form-group">
+            <label>Video URL *</label>
             <input class="form-control" [(ngModel)]="resourceUrl" name="resourceUrl"
                    placeholder="https://www.youtube.com/watch?v=..." />
           </div>
@@ -149,7 +154,7 @@
             <div class="resource-card inline-confirm">
               <span class="material-icons ic-icon">delete_forever</span>
               <p class="ic-title">Delete Video Resource?</p>
-              <p class="ic-msg"><strong>{{ res.video_URL }}</strong></p>
+              <p class="ic-msg"><strong>{{ res.video_Title || res.video_URL }}</strong></p>
               <p class="ic-warn">This cannot be undone.</p>
               <div class="ic-btns">
                 <button class="btn btn-secondary btn-sm" (click)="deleteResourceId = null">Cancel</button>
@@ -162,6 +167,7 @@
             <div class="resource-card">
               <div class="resource-icon"><span class="material-icons">play_circle</span></div>
               <div class="resource-body">
+                <div class="resource-title">{{ res.video_Title }}</div>
                 <div class="resource-url">{{ res.video_URL }}</div>
                 <a [href]="res.video_URL" target="_blank" class="resource-link">
                   <span class="material-icons">open_in_new</span> Open Video

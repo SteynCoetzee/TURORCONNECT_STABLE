@@ -105,13 +105,11 @@
             <p class="t-body">"{{ t.testimonial_Description }}"</p>
             <div class="t-footer">
               <span class="t-meta">Student #{{ t.student_ID }}</span>
-              @if (userRole === 'Admin' || t.student_ID === userId) {
+              @if (userRole === 'Admin') {
                 <div class="t-actions">
-                  @if (t.student_ID === userId) {
-                    <button class="btn btn-secondary btn-sm" (click)="openEdit(t)">
-                      <span class="material-icons">edit</span>
-                    </button>
-                  }
+                  <button class="btn btn-secondary btn-sm" (click)="openEdit(t)">
+                    <span class="material-icons">edit</span>
+                  </button>
                   <button class="btn btn-danger btn-sm" (click)="confirmDelete(t.testimonial_ID)">
                     <span class="material-icons">delete</span>
                   </button>

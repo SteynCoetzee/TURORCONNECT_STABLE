@@ -105,6 +105,7 @@
 }
 .resource-icon .material-icons { color: #7c3aed; font-size: 22px; }
 .resource-body { flex: 1; min-width: 0; }
+.resource-title { font-size: 13px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
 .resource-url {
   font-size: 12px;
   color: var(--text-muted);

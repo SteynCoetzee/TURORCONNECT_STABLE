@@ -7,6 +7,31 @@ namespace TutorConnect.API.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.User_Role)
+                .WithMany(r => r.Users)
+                .HasForeignKey(u => u.User_Role_ID);
+
+            modelBuilder.Entity<Log_Hours>()
+                .HasOne(l => l.Tutor)
+                .WithMany()
+                .HasForeignKey(l => l.Tutor_ID);
+
+            modelBuilder.Entity<Booking_Slot>()
+                .HasOne(s => s.Tutor)
+                .WithMany()
+                .HasForeignKey(s => s.Tutor_ID);
+
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Booking_Slot)
+                .WithMany()
+                .HasForeignKey(b => b.Booking_Slot_ID);
+        }
+
         public DbSet<User_Role> User_Roles { get; set; } = null!;
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<Module> Modules { get; set; } = null!;
@@ -45,5 +70,9 @@ namespace TutorConnect.API.Data
         public DbSet<Payment> Payments { get; set; }
         public DbSet<Announcement> Announcements { get; set; }
         public DbSet<Booking> Bookings { get; set; }
+        public DbSet<Module_Wishlist> Module_Wishlists { get; set; }
+        public DbSet<Quiz_Question> Quiz_Questions { get; set; }
+        public DbSet<Quiz_Question_Option> Quiz_Question_Options { get; set; }
+        public DbSet<Student_Quiz_Answer> Student_Quiz_Answers { get; set; }
     }
 }

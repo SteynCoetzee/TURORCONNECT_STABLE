@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 interface HelpPage { help_Page_ID: number; help_Page_Title: string; help_Page_Description: string; }
-interface HelpResource { help_Video_ID: number; video_URL: string; }
+interface HelpResource { help_Video_ID: number; video_Title: string; video_URL: string; }
 
 @Component({
   selector: 'app-help-viewer',

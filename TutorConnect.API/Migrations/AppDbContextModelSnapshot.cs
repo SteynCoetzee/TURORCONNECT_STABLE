@@ -75,6 +75,13 @@ namespace TutorConnect.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Assignment_URL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Is_Visible")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Module_Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -200,9 +207,6 @@ namespace TutorConnect.API.Migrations
                     b.Property<int>("Booking_Slot_ID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("Booking_Slot_ID1")
-                        .HasColumnType("int");
-
                     b.Property<int?>("StudentUser_ID")
                         .HasColumnType("int");
 
@@ -211,7 +215,7 @@ namespace TutorConnect.API.Migrations
 
                     b.HasKey("Booking_ID");
 
-                    b.HasIndex("Booking_Slot_ID1");
+                    b.HasIndex("Booking_Slot_ID");
 
                     b.HasIndex("StudentUser_ID");
 
@@ -229,6 +233,16 @@ namespace TutorConnect.API.Migrations
                     b.Property<bool>("Is_Booked")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Max_Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Module_Code")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Session_Type")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -243,6 +257,8 @@ namespace TutorConnect.API.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Booking_Slot_ID");
+
+                    b.HasIndex("Tutor_ID");
 
                     b.ToTable("Booking_Slots");
                 });
@@ -337,6 +353,10 @@ namespace TutorConnect.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Help_Video_ID"));
 
+                    b.Property<string>("Video_Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Video_URL")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -372,15 +392,12 @@ namespace TutorConnect.API.Migrations
                     b.Property<TimeOnly>("Log_Hours_Time")
                         .HasColumnType("time");
 
-                    b.Property<int?>("TutorUser_ID")
-                        .HasColumnType("int");
-
                     b.Property<int>("Tutor_ID")
                         .HasColumnType("int");
 
                     b.HasKey("Log_Hours_ID");
 
-                    b.HasIndex("TutorUser_ID");
+                    b.HasIndex("Tutor_ID");
 
                     b.ToTable("Log_Hours");
                 });
@@ -435,6 +452,19 @@ namespace TutorConnect.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Module_Resource_ID"));
 
+                    b.Property<DateTime>("Date_Added")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Folder_Is_Visible")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Folder_Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Is_Visible")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Module_Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -450,11 +480,42 @@ namespace TutorConnect.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Resource_URL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Module_Resource_ID");
 
                     b.HasIndex("Module_Code1");
 
                     b.ToTable("Module_Resources");
+                });
+
+            modelBuilder.Entity("TutorConnect.API.Models.Module_Wishlist", b =>
+                {
+                    b.Property<int>("Wishlist_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Wishlist_ID"));
+
+                    b.Property<DateTime>("Date_Submitted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Module_Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Module_Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Student_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Wishlist_ID");
+
+                    b.ToTable("Module_Wishlists");
                 });
 
             modelBuilder.Entity("TutorConnect.API.Models.Notification", b =>
@@ -551,8 +612,8 @@ namespace TutorConnect.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Quiz_ID"));
 
-                    b.Property<TimeSpan>("End_Time")
-                        .HasColumnType("time");
+                    b.Property<bool>("Is_Visible")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Module_Code")
                         .IsRequired()
@@ -572,14 +633,57 @@ namespace TutorConnect.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeSpan>("Start_Time")
-                        .HasColumnType("time");
-
                     b.HasKey("Quiz_ID");
 
                     b.HasIndex("Module_Code1");
 
                     b.ToTable("Quizzes");
+                });
+
+            modelBuilder.Entity("TutorConnect.API.Models.Quiz_Question", b =>
+                {
+                    b.Property<int>("Question_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Question_ID"));
+
+                    b.Property<int>("Question_Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Question_Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Quiz_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Question_ID");
+
+                    b.ToTable("Quiz_Questions");
+                });
+
+            modelBuilder.Entity("TutorConnect.API.Models.Quiz_Question_Option", b =>
+                {
+                    b.Property<int>("Option_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Option_ID"));
+
+                    b.Property<bool>("Is_Correct")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Option_Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Question_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Option_ID");
+
+                    b.ToTable("Quiz_Question_Options");
                 });
 
             modelBuilder.Entity("TutorConnect.API.Models.Recorded_Session", b =>
@@ -776,6 +880,9 @@ namespace TutorConnect.API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Student_Quiz_ID"));
 
+                    b.Property<DateTime?>("End_Time")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Quiz_ID")
                         .HasColumnType("int");
 
@@ -784,6 +891,9 @@ namespace TutorConnect.API.Migrations
 
                     b.Property<decimal>("Quiz_Score")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("Start_Time")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Student_ID")
                         .HasColumnType("int");
@@ -796,6 +906,28 @@ namespace TutorConnect.API.Migrations
                     b.HasIndex("Quiz_ID1");
 
                     b.ToTable("Student_Quizzes");
+                });
+
+            modelBuilder.Entity("TutorConnect.API.Models.Student_Quiz_Answer", b =>
+                {
+                    b.Property<int>("Answer_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Answer_ID"));
+
+                    b.Property<int>("Option_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Question_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Student_Quiz_ID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Answer_ID");
+
+                    b.ToTable("Student_Quiz_Answers");
                 });
 
             modelBuilder.Entity("TutorConnect.API.Models.Testimonial", b =>
@@ -935,12 +1067,9 @@ namespace TutorConnect.API.Migrations
                     b.Property<int>("User_Role_ID")
                         .HasColumnType("int");
 
-                    b.Property<int?>("User_Role_ID1")
-                        .HasColumnType("int");
-
                     b.HasKey("User_ID");
 
-                    b.HasIndex("User_Role_ID1");
+                    b.HasIndex("User_Role_ID");
 
                     b.ToTable("Users");
                 });
@@ -994,7 +1123,9 @@ namespace TutorConnect.API.Migrations
                 {
                     b.HasOne("TutorConnect.API.Models.Booking_Slot", "Booking_Slot")
                         .WithMany()
-                        .HasForeignKey("Booking_Slot_ID1");
+                        .HasForeignKey("Booking_Slot_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("TutorConnect.API.Models.User", "Student")
                         .WithMany()
@@ -1005,11 +1136,24 @@ namespace TutorConnect.API.Migrations
                     b.Navigation("Student");
                 });
 
+            modelBuilder.Entity("TutorConnect.API.Models.Booking_Slot", b =>
+                {
+                    b.HasOne("TutorConnect.API.Models.User", "Tutor")
+                        .WithMany()
+                        .HasForeignKey("Tutor_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tutor");
+                });
+
             modelBuilder.Entity("TutorConnect.API.Models.Log_Hours", b =>
                 {
                     b.HasOne("TutorConnect.API.Models.User", "Tutor")
                         .WithMany()
-                        .HasForeignKey("TutorUser_ID");
+                        .HasForeignKey("Tutor_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Tutor");
                 });
@@ -1125,7 +1269,9 @@ namespace TutorConnect.API.Migrations
                 {
                     b.HasOne("TutorConnect.API.Models.User_Role", "User_Role")
                         .WithMany("Users")
-                        .HasForeignKey("User_Role_ID1");
+                        .HasForeignKey("User_Role_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User_Role");
                 });

@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 interface HelpPage { help_Page_ID: number; help_Page_Title: string; help_Page_Description: string; }
-interface HelpResource { help_Video_ID: number; video_URL: string; }
+interface HelpResource { help_Video_ID: number; video_Title: string; video_URL: string; }
 
 @Component({
   selector: 'app-admin-help',
@@ -33,6 +33,7 @@ export class AdminHelpComponent implements OnInit {
   // Help resource form
   showResourceForm = false;
   editingResource: HelpResource | null = null;
+  resourceTitle = '';
   resourceUrl = '';
   savingResource = false;
   deleteResourceId: number | null = null;
@@ -90,15 +91,16 @@ export class AdminHelpComponent implements OnInit {
   // ─── Help Resources ──────────────────────────────────────────────────────────
   openResourceForm(res?: HelpResource) {
     this.editingResource = res ?? null;
+    this.resourceTitle = res?.video_Title ?? '';
     this.resourceUrl = res?.video_URL ?? '';
     this.showResourceForm = true;
     this.clearMessages();
   }
 
   saveResource() {
-    if (!this.resourceUrl) { this.errorMessage = 'Please enter a URL.'; return; }
+    if (!this.resourceTitle || !this.resourceUrl) { this.errorMessage = 'Please fill in all fields.'; return; }
     this.savingResource = true;
-    const payload = { video_URL: this.resourceUrl };
+    const payload = { video_Title: this.resourceTitle, video_URL: this.resourceUrl };
     const obs = this.editingResource
       ? this.http.put(`${this.apiUrl}/AdminContent/help-resources/${this.editingResource.help_Video_ID}`, payload)
       : this.http.post(`${this.apiUrl}/AdminContent/help-resources`, payload);

@@ -1,9 +1,12 @@
+using BCrypt.Net;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json.Serialization;
 using TutorConnect.API.Data;
+using TutorConnect.API.Models;
+using TutorConnect.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +56,8 @@ builder.Services.AddControllers(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
     });
+builder.Services.AddSingleton<EmailService>();
+builder.Services.AddSingleton<CloudinaryService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -66,10 +71,35 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowAngular");
+app.UseStaticFiles();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// ── Seed hardcoded admin account ─────────────────────────────────────────────
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    const string adminEmail = "TutorConnect00@gmail.com";
+
+    if (!db.Users.Any(u => u.Email == adminEmail))
+    {
+        db.Users.Add(new User
+        {
+            FirstName    = "ADMIN",
+            LastName     = "ADMIN",
+            Email        = adminEmail,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("TutorConnect123!"),
+            User_Role_ID = 1,  // Admin role
+            Phone        = "ADMIN",
+            Address      = "ADMIN",
+            Bio          = "System administrator account."
+        });
+        db.SaveChanges();
+    }
+}
+// ─────────────────────────────────────────────────────────────────────────────
 
 app.Run();

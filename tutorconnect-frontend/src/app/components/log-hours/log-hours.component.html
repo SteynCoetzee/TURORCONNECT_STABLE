@@ -2,12 +2,17 @@
   <!-- Header -->
   <div class="page-header">
     <div>
-      <h1 class="page-title">Log Hours</h1>
+      <h1 class="page-title">
+        <span class="material-icons">timer</span>
+        Log Hours
+      </h1>
       <p class="page-subtitle">Track your tutoring hours</p>
     </div>
-    <button class="btn btn-primary" (click)="openCreateForm()">
-      <span class="material-icons">add</span> Log Hours
-    </button>
+    @if (!showForm) {
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        <span class="material-icons">add</span> Log Hours
+      </button>
+    }
   </div>
 
   <!-- Stats -->
@@ -54,7 +59,61 @@
     </div>
   }
 
-  <!-- Log entries table -->
+  <!-- ── Inline Create Form ──────────────────────────────────────────────── -->
+  @if (showForm) {
+    <div class="create-card card">
+      <h3 class="create-title">
+        <span class="material-icons">add_circle_outline</span>
+        New Log Entry
+      </h3>
+
+      <div class="create-steps">
+        <div class="create-step">
+          <div class="step-label">
+            <span class="step-num">1</span> Date
+          </div>
+          <input type="date" class="form-control date-input" [(ngModel)]="formDate" />
+        </div>
+
+        <div class="create-step">
+          <div class="step-label">
+            <span class="step-num">2</span> Session Start Time
+          </div>
+          <input type="time" class="form-control time-input" [(ngModel)]="formTime" step="1" />
+        </div>
+
+        <div class="create-step">
+          <div class="step-label">
+            <span class="step-num">3</span> Hours Worked
+          </div>
+          <div class="hours-input-wrap">
+            <input type="number" class="form-control hours-input"
+                   [(ngModel)]="formAmount"
+                   min="0.5" max="12" step="0.5"
+                   placeholder="e.g. 2.5" />
+            <span class="hours-hint">hrs</span>
+          </div>
+        </div>
+      </div>
+
+      @if (formDate && formTime && formAmount) {
+        <div class="slot-preview">
+          <span class="material-icons">event</span>
+          <span>{{ formatDate(formDate) }} at {{ formTime }}</span>
+          <span class="badge badge-teal">{{ formAmount }} hrs</span>
+        </div>
+      }
+
+      <div class="create-actions">
+        <button class="btn btn-secondary" (click)="closeForm()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveLog()" [disabled]="saving">
+          @if (saving) { <span class="spinner-sm"></span> } Save Entry
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Log entries table ───────────────────────────────────────────────── -->
   <div class="card">
     <div class="card-header">
       <h2 class="card-title">Hour Log Entries</h2>
@@ -158,42 +217,3 @@
     }
   </div>
 </div>
-
-<!-- Create/Edit Modal -->
-@if (showForm) {
-  <div class="modal-backdrop" (click)="closeForm()">
-    <div class="modal" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h3>{{ editingLog ? 'Edit Log Entry' : 'Log Hours' }}</h3>
-        <button class="modal-close" (click)="closeForm()">
-          <span class="material-icons">close</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        @if (errorMessage) {
-          <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
-        }
-        <div class="form-group">
-          <label class="form-label">Date *</label>
-          <input type="date" class="form-control" [(ngModel)]="formDate" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Session Start Time *</label>
-          <input type="time" class="form-control" [(ngModel)]="formTime" step="1" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Hours Worked *</label>
-          <input type="number" class="form-control" [(ngModel)]="formAmount" min="0.5" max="12" step="0.5" placeholder="e.g. 2.5" />
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" (click)="closeForm()">Cancel</button>
-        <button class="btn btn-primary" (click)="saveLog()" [disabled]="saving">
-          @if (saving) { <span class="spinner-sm"></span> }
-          {{ editingLog ? 'Update' : 'Save' }}
-        </button>
-      </div>
-    </div>
-  </div>
-}
-

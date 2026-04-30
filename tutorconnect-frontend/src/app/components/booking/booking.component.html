@@ -1,143 +1,196 @@
 <div class="page-container">
   <div class="page-header">
-    <h1 class="page-title">Book a Session</h1>
+    <div>
+      <h1 class="page-title"><span class="material-icons">event_available</span> Book a Session</h1>
+      <p class="page-subtitle">Choose your module, session format, and pick an available slot.</p>
+    </div>
   </div>
 
   @if (successMessage) {
     <div class="alert alert-success">
-      <span class="material-icons" style="font-size:18px">check_circle</span>
-      {{ successMessage }}
+      <span class="material-icons">check_circle</span> {{ successMessage }}
     </div>
   }
   @if (errorMessage) {
     <div class="alert alert-error">
-      <span class="material-icons" style="font-size:18px">error_outline</span>
-      {{ errorMessage }}
+      <span class="material-icons">error_outline</span> {{ errorMessage }}
     </div>
   }
 
   <div class="booking-layout">
-    <!-- Left: Form -->
-    <div class="card booking-form">
-      <h3 class="section-title mb-16">Session Details</h3>
 
-      <div class="form-group">
-        <label>
-          <span class="material-icons label-icon">menu_book</span>
-          Course <span class="required">*</span>
-        </label>
-        <select class="form-control" [(ngModel)]="selectedModule" name="module">
-          <option value="">Select course</option>
-          @for (m of modules; track m.module_Code) {
-            <option [value]="m.module_Code">{{ m.module_Code }} - {{ m.module_Name }}</option>
-          }
-        </select>
+    <!-- ── Left: Steps ─────────────────────────────────────────────────── -->
+    <div class="steps-col">
+
+      <!-- Step 1: Module -->
+      <div class="step-card card">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <div>
+            <div class="step-title">Select Module</div>
+            <div class="step-hint">Choose one of your enrolled modules</div>
+          </div>
+        </div>
+        @if (loadingModules) {
+          <div class="step-loading"><div class="spinner-sm dark"></div> Loading modules...</div>
+        } @else if (enrolledModules.length === 0) {
+          <p class="step-empty">You are not enrolled in any modules yet.</p>
+        } @else {
+          <select class="form-control" [(ngModel)]="selectedModule" (ngModelChange)="onModuleChange()">
+            <option value="">— Choose a module —</option>
+            @for (m of enrolledModules; track m.module_Code) {
+              <option [value]="m.module_Code">{{ m.module_Code }} · {{ m.module_Name }}</option>
+            }
+          </select>
+        }
       </div>
 
-      <div class="form-group">
-        <label>
-          Session Type <span class="required">*</span>
-        </label>
-        <select class="form-control" [(ngModel)]="selectedSessionType" name="sessionType">
-          <option value="">Select session type</option>
-          @for (t of sessionTypes; track t) {
-            <option [value]="t">{{ t }}</option>
-          }
-        </select>
+      <!-- Step 2: Format -->
+      <div class="step-card card" [class.step-disabled]="!selectedModule">
+        <div class="step-header">
+          <span class="step-num" [class.done]="!!selectedFormat">2</span>
+          <div>
+            <div class="step-title">Session Format</div>
+            <div class="step-hint">One-on-One or Group session</div>
+          </div>
+        </div>
+        <div class="format-options">
+          <button class="format-btn"
+                  [class.active]="selectedFormat === 'One-on-One'"
+                  [disabled]="!selectedModule"
+                  (click)="selectedFormat = 'One-on-One'; onFormatChange()">
+            <span class="material-icons">person</span>
+            <span class="format-label">1 on 1</span>
+            <span class="format-sub">Private session</span>
+          </button>
+          <button class="format-btn"
+                  [class.active]="selectedFormat === 'Group'"
+                  [disabled]="!selectedModule"
+                  (click)="selectedFormat = 'Group'; onFormatChange()">
+            <span class="material-icons">group</span>
+            <span class="format-label">Group</span>
+            <span class="format-sub">Multiple students</span>
+          </button>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label>
-          <span class="material-icons label-icon">schedule</span>
-          Time Slot <span class="required">*</span>
-        </label>
-        <select class="form-control" [(ngModel)]="selectedSlotId" name="slot">
-          <option [ngValue]="null">Select time slot</option>
-          @for (s of filteredSlots; track s.booking_Slot_ID) {
-            <option [ngValue]="s.booking_Slot_ID">
-              {{ s.slot_Date }} at {{ s.slot_Time }} ({{ s.session_Type }})
-            </option>
-          }
-        </select>
+      <!-- Step 3: Time Slot -->
+      <div class="step-card card" [class.step-disabled]="!selectedFormat">
+        <div class="step-header">
+          <span class="step-num" [class.done]="!!selectedSlotId">3</span>
+          <div>
+            <div class="step-title">Pick a Time Slot</div>
+            <div class="step-hint">Available slots for your chosen module and format</div>
+          </div>
+        </div>
+
+        @if (loadingSlots) {
+          <div class="step-loading"><div class="spinner-sm dark"></div> Loading slots...</div>
+        } @else if (!selectedFormat) {
+          <p class="step-empty">Select a session format first.</p>
+        } @else if (filteredSlots.length === 0) {
+          <div class="no-slots">
+            <span class="material-icons">event_busy</span>
+            <p>No available slots for this module and format.</p>
+          </div>
+        } @else {
+          <div class="slots-list">
+            @for (slot of filteredSlots; track slot.booking_Slot_ID) {
+              <div class="slot-card"
+                   [class.selected]="selectedSlotId === slot.booking_Slot_ID"
+                   (click)="selectSlot(slot.booking_Slot_ID)">
+                <div class="slot-date-col">
+                  <div class="slot-weekday">{{ formatDate(slot.slotDate).split(',')[0] }}</div>
+                  <div class="slot-day">{{ formatDate(slot.slotDate).split(' ')[1] }}</div>
+                  <div class="slot-month">{{ formatDate(slot.slotDate).split(' ')[2] }}</div>
+                </div>
+                <div class="slot-info">
+                  <div class="slot-time">
+                    <span class="material-icons">schedule</span>
+                    {{ formatTime(slot.slotTime) }}
+                  </div>
+                  <div class="slot-meta">
+                    <span class="badge badge-mode">{{ getSessionMode(slot.session_Type) }}</span>
+                    @if (slot.maxCapacity && slot.maxCapacity > 1) {
+                      <span class="badge badge-capacity">{{ slot.remaining }}/{{ slot.maxCapacity }} spots left</span>
+                    }
+                  </div>
+                  <div class="slot-tutor">
+                    <span class="material-icons">person</span> {{ slot.tutorName }}
+                  </div>
+                  @if (slot.location) {
+                    <div class="slot-location">
+                      <span class="material-icons">place</span> {{ slot.location }}
+                    </div>
+                  }
+                </div>
+                <div class="slot-select-col">
+                  @if (selectedSlotId === slot.booking_Slot_ID) {
+                    <span class="material-icons slot-check">check_circle</span>
+                  } @else {
+                    <span class="material-icons slot-radio">radio_button_unchecked</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
       </div>
 
-      <div class="form-group">
-        <label>
-          <span class="material-icons label-icon">location_on</span>
-          Location
-        </label>
-        <select class="form-control" [(ngModel)]="selectedLocation" name="location">
-          <option value="">Select location (optional)</option>
-          @for (l of locations; track l) {
-            <option [value]="l">{{ l }}</option>
-          }
-        </select>
-      </div>
+      <!-- Book button -->
+      @if (selectedSlotId) {
+        <div class="book-bar card">
+          <div class="book-bar-info">
+            <span class="material-icons">event_available</span>
+            <div>
+              <div class="book-bar-title">{{ getSelectedSlot()?.tutorName }}</div>
+              <div class="book-bar-sub">{{ formatDate(getSelectedSlot()?.slotDate || '') }} · {{ formatTime(getSelectedSlot()?.slotTime || '') }} · {{ getSessionMode(getSelectedSlot()?.session_Type || '') }}</div>
+            </div>
+          </div>
+          <button class="btn btn-primary" (click)="submitBooking()" [disabled]="booking">
+            @if (booking) { <span class="spinner-sm"></span> } Book Session
+          </button>
+        </div>
+      }
 
-      <div class="form-group">
-        <label>Additional Notes</label>
-        <textarea
-          class="form-control"
-          [(ngModel)]="additionalNotes"
-          name="notes"
-          rows="3"
-          placeholder="Any specific topics or questions you'd like to cover?"
-        ></textarea>
-      </div>
-
-      <div class="form-actions">
-        <button class="btn btn-secondary" type="button" (click)="resetForm()">Cancel</button>
-        <button class="btn btn-primary" type="button" (click)="submitBooking()" [disabled]="booking">
-          @if (booking) { <span class="spinner-sm"></span> }
-          {{ booking ? 'Booking...' : 'Book Session' }}
-        </button>
-      </div>
     </div>
 
-    <!-- Right: Calendar + Guidelines -->
+    <!-- ── Right: Summary / Guidelines ────────────────────────────────── -->
     <div class="right-col">
-      <!-- Calendar -->
-      <div class="card calendar-card">
-        <div class="calendar-header">
-          <span class="material-icons">calendar_today</span>
-          <span class="cal-title">Select Date</span>
+      <div class="card summary-card">
+        <h4 class="summary-title">Your Selection</h4>
+        <div class="summary-row">
+          <span class="summary-label"><span class="material-icons">menu_book</span> Module</span>
+          <span class="summary-value">{{ selectedModule || '—' }}</span>
         </div>
-        <div class="cal-nav">
-          <button class="btn-icon" (click)="prevMonth()"><span class="material-icons">chevron_left</span></button>
-          <span class="month-name">{{ getMonthName() }}</span>
-          <button class="btn-icon" (click)="nextMonth()"><span class="material-icons">chevron_right</span></button>
+        <div class="summary-row">
+          <span class="summary-label"><span class="material-icons">people</span> Format</span>
+          <span class="summary-value">{{ selectedFormat || '—' }}</span>
         </div>
-        <div class="cal-grid">
-          @for (d of ['Su','Mo','Tu','We','Th','Fr','Sa']; track d) {
-            <span class="cal-weekday">{{ d }}</span>
-          }
-          @for (day of calendarDays; track $index) {
-            <button
-              class="cal-day"
-              [class.selected]="isSelected(day)"
-              [class.today]="isToday(day)"
-              [class.past]="isPast(day)"
-              [class.empty]="!day"
-              (click)="selectDate(day)"
-              [disabled]="!day || isPast(day)"
-            >
-              {{ day ? day.getDate() : '' }}
-            </button>
-          }
+        <div class="summary-row">
+          <span class="summary-label"><span class="material-icons">schedule</span> Slot</span>
+          <span class="summary-value">
+            @if (getSelectedSlot()) {
+              {{ formatDate(getSelectedSlot()!.slotDate) }}<br>{{ formatTime(getSelectedSlot()!.slotTime) }}
+            } @else { — }
+          </span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label"><span class="material-icons">person</span> Tutor</span>
+          <span class="summary-value">{{ getSelectedSlot()?.tutorName || '—' }}</span>
         </div>
       </div>
 
-      <!-- Guidelines -->
       <div class="card guidelines-card">
         <h4 class="guidelines-title">Booking Guidelines</h4>
         <ul class="guidelines-list">
-          <li>Sessions must be booked at least 24 hours in advance</li>
-          <li>You can cancel or reschedule up to 2 hours before the session</li>
-          <li>One-on-one sessions are limited to 1 hour</li>
-          <li>Group sessions can accommodate up to 6 students</li>
-          <li>Online sessions require a stable internet connection</li>
+          <li>Book at least 24 hours in advance</li>
+          <li>Group sessions fill up — book early!</li>
+          <li>Online sessions require a stable connection</li>
+          <li>Contact your tutor if you need to reschedule</li>
         </ul>
       </div>
     </div>
+
   </div>
 </div>

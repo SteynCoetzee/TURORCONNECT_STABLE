@@ -50,6 +50,12 @@ export class SidebarComponent implements OnInit {
         { label: 'Testimonials', icon: 'star_border', route: '/dashboard/testimonials' },
       ]
     },
+    {
+      heading: 'Support',
+      items: [
+        { label: 'FAQs', icon: 'help_outline', route: '/dashboard/faqs' },
+      ]
+    },
   ];
 
   private tutorSections: NavSection[] = [
@@ -74,6 +80,21 @@ export class SidebarComponent implements OnInit {
         { label: 'My Booking Slots', icon: 'event_available', route: '/dashboard/slots' },
         { label: 'Log Hours', icon: 'timer', route: '/dashboard/log-hours' },
         { label: 'Reviews', icon: 'star', route: '/dashboard/reviews' },
+      ]
+    },
+    {
+      heading: 'Support',
+      items: [
+        { label: 'FAQs', icon: 'help_outline', route: '/dashboard/faqs' },
+      ]
+    },
+  ];
+
+  private awTutorSections: NavSection[] = [
+    {
+      heading: 'Account',
+      items: [
+        { label: 'My Profile', icon: 'person', route: '/dashboard/user-info' },
       ]
     },
   ];
@@ -104,6 +125,12 @@ export class SidebarComponent implements OnInit {
         { label: 'Testimonials', icon: 'star_border', route: '/dashboard/testimonials' },
       ]
     },
+    {
+      heading: 'Reviews',
+      items: [
+        { label: 'Hours Review', icon: 'timer', route: '/dashboard/log-hours-review' },
+      ]
+    },
   ];
 
   constructor(private authService: AuthService) {}
@@ -114,6 +141,8 @@ export class SidebarComponent implements OnInit {
       this.sections = this.adminSections;
     } else if (this.role === 'Tutor') {
       this.sections = this.tutorSections;
+    } else if (this.role === 'AW-Tutor') {
+      this.sections = this.awTutorSections;
     } else {
       this.sections = this.studentSections;
     }

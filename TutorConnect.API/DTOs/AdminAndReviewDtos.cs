@@ -44,6 +44,7 @@
 
     public class HelpResourceCreateDto
     {
+        public string Video_Title { get; set; } = string.Empty;
         public string Video_URL { get; set; } = string.Empty;
     }
 

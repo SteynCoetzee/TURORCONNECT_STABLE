@@ -75,4 +75,39 @@
       }
     </div>
   </div>
+
+  <!-- Media & Resources -->
+  @if (mediaItems.length > 0) {
+    <div class="card section-card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="material-icons" style="vertical-align:middle;margin-right:6px;color:var(--primary)">perm_media</span>Media &amp; Resources</h3>
+      </div>
+      <div class="media-grid">
+        @for (m of mediaItems; track m.media_ID) {
+          <a [href]="m.media_Address" target="_blank" rel="noopener" class="media-card">
+            <span class="material-icons media-card-icon">play_circle_filled</span>
+            <span class="media-card-name">{{ m.media_Name }}</span>
+            <span class="material-icons media-card-link">open_in_new</span>
+          </a>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Testimonials -->
+  @if (testimonials.length > 0) {
+    <div class="card section-card">
+      <div class="card-header">
+        <h3 class="card-title"><span class="material-icons" style="vertical-align:middle;margin-right:6px;color:var(--warning)">star</span>What Students Say</h3>
+      </div>
+      <div class="testimonials-grid">
+        @for (t of testimonials; track t.testimonial_ID) {
+          <div class="testimonial-card">
+            <span class="material-icons quote-icon">format_quote</span>
+            <p class="testimonial-text">{{ t.testimonial_Description }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
 </div>

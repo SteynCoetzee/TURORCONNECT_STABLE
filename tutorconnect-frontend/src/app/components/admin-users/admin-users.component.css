@@ -73,3 +73,19 @@
 .role-option-sm { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text-muted); transition: all 0.15s; }
 .role-option-sm input { display: none; }
 .role-option-sm.selected { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+.pending-approval-row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.pending-approval-row:last-child { border-bottom: none; }
+.pending-meta { display: flex; align-items: center; gap: 0.75rem; flex: 1; flex-wrap: wrap; }
+.pending-detail { display: flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); }
+.pending-detail .material-icons { font-size: 1rem; }
+.pending-bio { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pending-approval-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+.edit-form-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.edit-form-body { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+.edit-form-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.edit-form-row .form-group { flex: 1; min-width: 140px; margin: 0; }
+.edit-form-row .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.edit-form-role { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.role-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }

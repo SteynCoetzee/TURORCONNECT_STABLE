@@ -45,7 +45,7 @@ namespace TutorConnect.API.DTOs
         
         [JsonPropertyName("user_Role_ID")]
         public int User_Role_ID { get; set; }
-        
+
         [JsonPropertyName("roleName")]
         public string? RoleName { get; set; }
     }
@@ -57,6 +57,16 @@ namespace TutorConnect.API.DTOs
         public string? Phone { get; set; }
         public string? Address { get; set; }
         public string? Bio { get; set; }
+    }
+
+    public class AdminUserUpdateDto
+    {
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string? Phone { get; set; }
+        public string? Address { get; set; }
+        public string? Bio { get; set; }
+        public int RoleId { get; set; }
     }
 
     public class ForgotPasswordDto
@@ -74,5 +84,12 @@ namespace TutorConnect.API.DTOs
     public class ChangeRoleDto
     {
         public int RoleId { get; set; }
+    }
+
+    public class ChangePasswordDto
+    {
+        public string CurrentPassword { get; set; } = string.Empty;
+        public string NewPassword { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

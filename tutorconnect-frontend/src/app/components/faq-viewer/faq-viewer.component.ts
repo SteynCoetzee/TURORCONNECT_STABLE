@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
@@ -10,7 +9,7 @@ interface FAQCategory { faq_Category_ID: number; category_Name: string; }
 @Component({
   selector: 'app-faq-viewer',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './faq-viewer.component.html',
   styleUrl: './faq-viewer.component.css'
 })

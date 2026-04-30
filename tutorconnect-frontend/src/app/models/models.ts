@@ -43,7 +43,12 @@ export interface Module {
 export interface ModuleResource {
   module_Resource_ID: number;
   module_Resource_Name: string;
-  module_Resource_Type_ID: string;
+  module_Resource_Type_ID: string; // 'PDF' | 'Link' | 'Video'
+  resource_URL: string;
+  folder_Name: string;
+  is_Visible: boolean;
+  folder_Is_Visible: boolean;
+  date_Added: string;
   module_Code: string;
 }
 
@@ -51,7 +56,15 @@ export interface ModuleAssignment {
   assignment_ID: number;
   assignment_Name: string;
   assignment_Date: string;
+  assignment_URL: string;
+  is_Visible: boolean;
   module_Code: string;
+  hasSubmitted?: boolean;
+  submissionDate?: string;
+  submissionFile?: string;
+  submissionUrl?: string;
+  grade?: number | null;
+  feedback?: string | null;
 }
 
 export interface ModuleQuiz {
@@ -59,9 +72,10 @@ export interface ModuleQuiz {
   quiz_Name: string;
   quiz_Details: string;
   quiz_Date: string;
-  start_Time: string;
-  end_Time: string;
   module_Code: string;
+  is_Visible: boolean;
+  hasSubmitted?: boolean;
+  bestScore?: number | null;
 }
 
 export interface Enrollment {

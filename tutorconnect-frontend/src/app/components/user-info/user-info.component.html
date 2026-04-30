@@ -119,5 +119,61 @@
         <button class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
       </ng-container>
     </div>
+
+    <!-- Change Password -->
+    <div class="card mt-16">
+      <div class="section-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="material-icons section-icon">lock</span>
+          <h3 class="section-title">Password</h3>
+        </div>
+        @if (!showPasswordForm) {
+          <button class="btn btn-outline-primary btn-sm" (click)="openPasswordForm()">
+            <span class="material-icons">lock_reset</span> Change Password
+          </button>
+        }
+      </div>
+
+      @if (!showPasswordForm) {
+        <p style="color:var(--text-muted);margin-top:10px;font-size:13px">
+          Use a strong password to keep your account secure.
+        </p>
+      }
+
+      @if (showPasswordForm) {
+        @if (passwordError) {
+          <div class="alert alert-error mt-12">
+            <span class="material-icons">error</span> {{ passwordError }}
+          </div>
+        }
+        @if (passwordSuccess) {
+          <div class="alert alert-success mt-12">
+            <span class="material-icons">check_circle</span> {{ passwordSuccess }}
+          </div>
+        }
+        <div class="form-group mt-12">
+          <label>Current Password *</label>
+          <input type="password" class="form-control" [(ngModel)]="currentPassword" placeholder="Enter your current password" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>New Password *</label>
+            <input type="password" class="form-control" [(ngModel)]="newPassword" placeholder="At least 6 characters" />
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password *</label>
+            <input type="password" class="form-control" [(ngModel)]="confirmPassword" placeholder="Repeat new password" />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:4px">
+          <button class="btn btn-primary" (click)="changePassword()" [disabled]="savingPassword">
+            @if (savingPassword) { <span class="spinner-sm"></span> }
+            {{ savingPassword ? 'Updating...' : 'Update Password' }}
+          </button>
+          <button class="btn btn-secondary" (click)="cancelPasswordForm()">Cancel</button>
+        </div>
+      }
+    </div>
+
   </ng-container>
 </div>

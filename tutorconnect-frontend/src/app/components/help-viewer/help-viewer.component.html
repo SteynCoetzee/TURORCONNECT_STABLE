@@ -64,7 +64,7 @@
             @for (res of helpResources; track res.help_Video_ID) {
               <a [href]="res.video_URL" target="_blank" rel="noopener" class="resource-card">
                 <span class="material-icons resource-icon">smart_display</span>
-                <span class="resource-label">Video {{ res.help_Video_ID }}</span>
+                <span class="resource-label">{{ res.video_Title || res.video_URL }}</span>
                 <span class="material-icons open-icon">open_in_new</span>
               </a>
             }

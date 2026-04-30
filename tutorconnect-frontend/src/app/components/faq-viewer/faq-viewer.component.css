@@ -1,46 +1,3 @@
-/* ── Public page shell ───────────────────────────────────────────────────── */
-.public-page { min-height: 100vh; background: var(--body-bg); }
-
-.pub-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
-  height: var(--topnav-height, 56px);
-  background: var(--dark-bg);
-}
-.pub-brand { display: flex; align-items: center; gap: 12px; }
-.pub-avatar {
-  width: 40px; height: 40px; border-radius: 50%;
-  background: var(--primary); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 14px; flex-shrink: 0;
-}
-.pub-brand-text { display: flex; flex-direction: column; }
-.pub-brand-title { color: #fff; font-weight: 700; font-size: 15px; line-height: 1.2; }
-.pub-brand-sub { color: rgba(255,255,255,0.6); font-size: 11px; }
-
-.pub-back {
-  display: flex; align-items: center; gap: 4px;
-  color: rgba(255,255,255,0.75); font-size: 13px; text-decoration: none;
-  padding: 6px 14px; border-radius: var(--radius);
-  border: 1px solid rgba(255,255,255,0.25);
-  transition: background 0.15s, color 0.15s;
-}
-.pub-back:hover { background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; }
-.pub-back .material-icons { font-size: 16px; }
-
-.pub-content { max-width: 760px; margin: 0 auto; padding: 40px 24px 60px; }
-
-.pub-hero {
-  text-align: center;
-  margin-bottom: 40px;
-}
-.pub-hero-icon { font-size: 48px; color: var(--primary); display: block; margin-bottom: 12px; }
-.pub-hero h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
-.pub-hero p { color: var(--text-muted); font-size: 15px; }
-
-/* ── FAQ accordion ───────────────────────────────────────────────────────── */
 .faq-section { margin-bottom: 32px; }
 
 .faq-category-title {
@@ -74,5 +31,4 @@
   line-height: 1.6; border-top: 1px solid var(--border);
 }
 
-.empty-box { text-align: center; padding: 60px 20px; color: var(--text-muted); }
-.empty-box .material-icons { font-size: 48px; margin-bottom: 12px; display: block; }
+.loading-msg { display: flex; align-items: center; gap: 8px; padding: 32px 0; color: var(--text-muted); }

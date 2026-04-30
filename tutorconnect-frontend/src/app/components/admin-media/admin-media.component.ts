@@ -19,11 +19,23 @@ export class AdminMediaComponent implements OnInit {
   successMessage = '';
   errorMessage = '';
 
-  showForm = false;
+  // Inline create form
+  showCreateForm = false;
+  createName = '';
+  createAddress = '';
+  createPreview: string | null = null;
+  createFile: File | null = null;
+  creating = false;
+
+  // Inline edit
   editingItem: MediaContent | null = null;
-  formName = '';
-  formAddress = '';
-  saving = false;
+  editName = '';
+  editAddress = '';
+  editPreview: string | null = null;
+  editFile: File | null = null;
+  updating = false;
+
+  // Delete
   deleteTargetId: number | null = null;
 
   private apiUrl = environment.apiUrl;
@@ -40,28 +52,120 @@ export class AdminMediaComponent implements OnInit {
     });
   }
 
-  openForm(item?: MediaContent) {
-    this.editingItem = item ?? null;
-    this.formName = item?.media_Name ?? '';
-    this.formAddress = item?.media_Address ?? '';
-    if (!item) { this.showForm = true; }
+  // ── Create ──────────────────────────────────────────────────────────────────
+
+  openCreate() {
+    this.showCreateForm = true;
+    this.createName = '';
+    this.createAddress = '';
+    this.createPreview = null;
+    this.createFile = null;
+    this.editingItem = null;
     this.clearMessages();
   }
 
-  save() {
-    if (!this.formName || !this.formAddress) { this.errorMessage = 'Please fill in all fields.'; return; }
-    this.saving = true;
-    const payload = { media_Name: this.formName, media_Address: this.formAddress };
-    const obs = this.editingItem
-      ? this.http.put(`${this.apiUrl}/AdminContent/media/${this.editingItem.media_ID}`, payload)
-      : this.http.post(`${this.apiUrl}/AdminContent/media`, payload);
-    obs.subscribe({
-      next: () => { this.saving = false; this.successMessage = 'Media saved.'; this.showForm = false; this.editingItem = null; this.loadMedia(); },
-      error: () => { this.saving = false; this.errorMessage = 'Failed to save media.'; }
+  onCreateFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.createFile = file;
+    this.createAddress = '';
+    const reader = new FileReader();
+    reader.onload = (e) => { this.createPreview = e.target?.result as string; };
+    reader.readAsDataURL(file);
+  }
+
+  clearCreateFile() {
+    this.createFile = null;
+    this.createPreview = null;
+  }
+
+  create() {
+    if (!this.createName) { this.errorMessage = 'Name is required.'; return; }
+    if (!this.createFile && !this.createAddress) { this.errorMessage = 'Please upload a file or enter a URL.'; return; }
+    this.creating = true;
+    if (this.createFile) {
+      this.uploadFile(this.createFile, (url) => {
+        this.saveCreate(url);
+      });
+    } else {
+      this.saveCreate(this.createAddress);
+    }
+  }
+
+  private saveCreate(address: string) {
+    this.http.post(`${this.apiUrl}/AdminContent/media`, { media_Name: this.createName, media_Address: address }).subscribe({
+      next: () => {
+        this.creating = false;
+        this.showCreateForm = false;
+        this.successMessage = 'Media added.';
+        this.loadMedia();
+      },
+      error: () => { this.creating = false; this.errorMessage = 'Failed to add media.'; }
     });
   }
 
-  confirmDelete(id: number) { this.deleteTargetId = id; }
+  // ── Edit ────────────────────────────────────────────────────────────────────
+
+  openEdit(item: MediaContent) {
+    this.showCreateForm = false;
+    this.deleteTargetId = null;
+    this.editingItem = item;
+    this.editName = item.media_Name;
+    this.editAddress = item.media_Address;
+    this.editPreview = this.isImage(item.media_Address) ? item.media_Address : null;
+    this.editFile = null;
+    this.clearMessages();
+  }
+
+  onEditFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    this.editFile = file;
+    this.editAddress = '';
+    const reader = new FileReader();
+    reader.onload = (e) => { this.editPreview = e.target?.result as string; };
+    reader.readAsDataURL(file);
+  }
+
+  clearEditFile() {
+    this.editFile = null;
+    this.editPreview = this.editingItem && this.isImage(this.editingItem.media_Address)
+      ? this.editingItem.media_Address : null;
+    this.editAddress = this.editingItem?.media_Address ?? '';
+  }
+
+  saveEdit() {
+    if (!this.editingItem) return;
+    if (!this.editName) { this.errorMessage = 'Name is required.'; return; }
+    if (!this.editFile && !this.editAddress) { this.errorMessage = 'Please upload a file or enter a URL.'; return; }
+    this.updating = true;
+    if (this.editFile) {
+      this.uploadFile(this.editFile, (url) => { this.submitEdit(url); });
+    } else {
+      this.submitEdit(this.editAddress);
+    }
+  }
+
+  private submitEdit(address: string) {
+    this.http.put(`${this.apiUrl}/AdminContent/media/${this.editingItem!.media_ID}`,
+      { media_Name: this.editName, media_Address: address }).subscribe({
+      next: () => {
+        this.updating = false;
+        this.editingItem = null;
+        this.successMessage = 'Media updated.';
+        this.loadMedia();
+      },
+      error: () => { this.updating = false; this.errorMessage = 'Failed to update media.'; }
+    });
+  }
+
+  cancelEdit() { this.editingItem = null; this.clearMessages(); }
+
+  // ── Delete ──────────────────────────────────────────────────────────────────
+
+  confirmDelete(id: number) { this.deleteTargetId = id; this.editingItem = null; this.showCreateForm = false; }
   cancelDelete() { this.deleteTargetId = null; }
 
   deleteMedia() {
@@ -72,7 +176,27 @@ export class AdminMediaComponent implements OnInit {
     });
   }
 
-  isImage(url: string): boolean { return /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url); }
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+
+  private uploadFile(file: File, callback: (url: string) => void) {
+    const formData = new FormData();
+    formData.append('file', file);
+    this.http.post(`${this.apiUrl}/AdminContent/media/upload`, formData, { responseType: 'text' }).subscribe({
+      next: (url) => { callback(url.replace(/^"|"$/g, '')); },
+      error: (err) => {
+        this.creating = false;
+        this.updating = false;
+        this.errorMessage = err?.error || err?.message || 'File upload failed.';
+      }
+    });
+  }
+
+  getFullImageUrl(path: string): string {
+    if (path.startsWith('http') || path.startsWith('data:')) return path;
+    return `${this.apiUrl.replace('/api', '')}${path}`;
+  }
+
+  isImage(url: string): boolean { return /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(url) || url.startsWith('data:image'); }
   isVideo(url: string): boolean { return /\.(mp4|webm|ogg)$/i.test(url); }
   clearMessages() { this.errorMessage = ''; this.successMessage = ''; }
 }

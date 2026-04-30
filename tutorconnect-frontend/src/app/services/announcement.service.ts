@@ -14,6 +14,14 @@ export class AnnouncementService {
     return this.http.get<Announcement[]>(this.apiUrl);
   }
 
+  getWebsiteAnnouncements(): Observable<Announcement[]> {
+    return this.http.get<Announcement[]>(`${this.apiUrl}/website`);
+  }
+
+  getModuleAnnouncements(moduleCode: string): Observable<Announcement[]> {
+    return this.http.get<Announcement[]>(`${this.apiUrl}/module/${moduleCode}`);
+  }
+
   createAnnouncement(data: AnnouncementCreate): Observable<string> {
     return this.http.post(this.apiUrl, data, { responseType: 'text' });
   }

@@ -1,53 +1,81 @@
 <div class="page-container">
-  <div class="page-header">
+  <div class="page-header row-between">
     <div>
-      <h1 class="page-title">Media Management</h1>
-      <p class="page-subtitle">Manage platform media content</p>
+      <h1 class="page-title">
+        <span class="material-icons">perm_media</span>
+        Media Management
+      </h1>
+      <p class="page-subtitle">Manage platform media content and resources.</p>
     </div>
-    <button class="btn btn-primary" (click)="openForm()">
-      <span class="material-icons">add</span> Add Media
-    </button>
+    @if (!showCreateForm) {
+      <button class="btn btn-primary" (click)="openCreate()">
+        <span class="material-icons">add</span> Add Media
+      </button>
+    }
   </div>
 
   @if (successMessage) {
     <div class="alert alert-success"><span class="material-icons">check_circle</span> {{ successMessage }}</div>
   }
-  @if (errorMessage && !showForm && !editingItem) {
-    <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
-  }
 
-  <!-- Add Media Modal (create only) -->
-  @if (showForm && !editingItem) {
-    <div class="modal-backdrop" (click)="showForm = false">
-      <div class="modal" (click)="$event.stopPropagation()">
-        <div class="modal-header">
-          <h3>Add Media</h3>
-          <button class="modal-close" (click)="showForm = false"><span class="material-icons">close</span></button>
-        </div>
-        <div class="modal-body">
-          @if (errorMessage) { <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div> }
-          <div class="form-group">
-            <label class="form-label">Media Name *</label>
-            <input type="text" class="form-control" [(ngModel)]="formName" placeholder="e.g. Tutorial Video 1" />
+  <!-- Inline Create Form -->
+  @if (showCreateForm) {
+    <div class="announcement-card inline-edit">
+      <p class="inline-edit-title">New Media Item</p>
+      @if (errorMessage) {
+        <div class="alert alert-error" style="width:100%"><span class="material-icons">error</span> {{ errorMessage }}</div>
+      }
+      <div class="form-group">
+        <label>Name *</label>
+        <input class="form-control" [(ngModel)]="createName" placeholder="e.g. Tutorial Video 1" />
+      </div>
+
+      <!-- File upload area -->
+      <div class="form-group">
+        <label>Upload from Device</label>
+        @if (!createFile) {
+          <label class="file-drop-zone">
+            <span class="material-icons file-drop-icon">cloud_upload</span>
+            <span class="file-drop-text">Click to choose a file</span>
+            <span class="file-drop-sub">Images &amp; videos (JPG, PNG, GIF, MP4…)</span>
+            <input type="file" class="file-input-hidden" accept="image/*,video/*"
+              (change)="onCreateFileSelected($event)" />
+          </label>
+        } @else {
+          <div class="file-preview-row">
+            @if (createPreview) {
+              <img [src]="createPreview" alt="preview" class="file-preview-img" />
+            } @else {
+              <span class="material-icons file-preview-icon">videocam</span>
+            }
+            <div class="file-preview-info">
+              <span class="file-preview-name">{{ createFile.name }}</span>
+              <button class="btn-text-danger" type="button" (click)="clearCreateFile()">Remove</button>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label">URL / Address *</label>
-            <input type="text" class="form-control" [(ngModel)]="formAddress" placeholder="https://..." />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-secondary" (click)="showForm = false">Cancel</button>
-          <button class="btn btn-primary" (click)="save()" [disabled]="saving">
-            @if (saving) { <span class="spinner-sm"></span> } Save
-          </button>
-        </div>
+        }
+      </div>
+
+      <div class="url-divider"><span>— or enter a URL directly —</span></div>
+
+      <div class="form-group">
+        <label>URL / Link</label>
+        <input class="form-control" [(ngModel)]="createAddress" placeholder="https://youtube.com/..."
+          [disabled]="!!createFile" />
+      </div>
+
+      <div class="ic-btns" style="justify-content:flex-end;width:100%">
+        <button class="btn btn-secondary btn-sm" (click)="showCreateForm = false">Cancel</button>
+        <button class="btn btn-primary btn-sm" (click)="create()" [disabled]="creating">
+          @if (creating) { <span class="spinner-sm"></span> } Add Media
+        </button>
       </div>
     </div>
   }
 
   @if (loading) {
     <div class="loading-state"><div class="spinner"></div><p>Loading media...</p></div>
-  } @else if (mediaItems.length === 0) {
+  } @else if (mediaItems.length === 0 && !showCreateForm) {
     <div class="empty-card">
       <span class="material-icons">perm_media</span>
       <h3>No media content yet</h3>
@@ -74,23 +102,52 @@
 
         <!-- Inline edit state -->
         } @else if (editingItem?.media_ID === item.media_ID) {
-          <div class="media-card inline-edit">
+          <div class="media-card inline-edit" style="flex-direction:column;align-items:stretch;padding:16px">
             <p class="inline-edit-title">Edit Media</p>
             @if (errorMessage) {
-              <div class="alert alert-error" style="width:100%"><span class="material-icons">error</span> {{ errorMessage }}</div>
+              <div class="alert alert-error"><span class="material-icons">error</span> {{ errorMessage }}</div>
             }
-            <div class="form-group" style="width:100%">
+            <div class="form-group">
               <label>Name *</label>
-              <input type="text" class="form-control" [(ngModel)]="formName" placeholder="Media name" />
+              <input class="form-control" [(ngModel)]="editName" placeholder="Media name" />
             </div>
-            <div class="form-group" style="width:100%">
-              <label>URL *</label>
-              <input type="text" class="form-control" [(ngModel)]="formAddress" placeholder="https://..." />
+
+            <div class="form-group">
+              <label>Upload new file</label>
+              @if (!editFile) {
+                <label class="file-drop-zone file-drop-sm">
+                  <span class="material-icons" style="font-size:20px;color:var(--primary)">cloud_upload</span>
+                  <span class="file-drop-text" style="font-size:13px">Choose a new file to replace</span>
+                  <input type="file" class="file-input-hidden" accept="image/*,video/*"
+                    (change)="onEditFileSelected($event)" />
+                </label>
+              } @else {
+                <div class="file-preview-row">
+                  @if (editPreview) {
+                    <img [src]="editPreview" alt="preview" class="file-preview-img" />
+                  } @else {
+                    <span class="material-icons file-preview-icon">videocam</span>
+                  }
+                  <div class="file-preview-info">
+                    <span class="file-preview-name">{{ editFile.name }}</span>
+                    <button class="btn-text-danger" type="button" (click)="clearEditFile()">Remove</button>
+                  </div>
+                </div>
+              }
             </div>
-            <div class="ic-btns">
-              <button class="btn btn-secondary btn-sm" (click)="editingItem = null; clearMessages()">Cancel</button>
-              <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving">
-                @if (saving) { <span class="spinner-sm"></span> } Save
+
+            <div class="url-divider"><span>— or enter a URL directly —</span></div>
+
+            <div class="form-group">
+              <label>URL / Link</label>
+              <input class="form-control" [(ngModel)]="editAddress" placeholder="https://..."
+                [disabled]="!!editFile" />
+            </div>
+
+            <div class="ic-btns" style="justify-content:flex-end">
+              <button class="btn btn-secondary btn-sm" (click)="cancelEdit()">Cancel</button>
+              <button class="btn btn-primary btn-sm" (click)="saveEdit()" [disabled]="updating">
+                @if (updating) { <span class="spinner-sm"></span> } Save
               </button>
             </div>
           </div>
@@ -100,7 +157,7 @@
           <div class="media-card">
             <div class="media-preview">
               @if (isImage(item.media_Address)) {
-                <img [src]="item.media_Address" [alt]="item.media_Name" />
+                <img [src]="getFullImageUrl(item.media_Address)" [alt]="item.media_Name" />
               } @else if (isVideo(item.media_Address)) {
                 <span class="material-icons media-type-icon">videocam</span>
               } @else {
@@ -112,8 +169,12 @@
               <div class="media-url">{{ item.media_Address }}</div>
             </div>
             <div class="media-actions">
-              <button class="btn-icon" (click)="openForm(item)"><span class="material-icons">edit</span></button>
-              <button class="btn-icon danger" (click)="confirmDelete(item.media_ID)"><span class="material-icons">delete</span></button>
+              <button class="btn-icon" title="Edit" (click)="openEdit(item)">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-icon danger" title="Delete" (click)="confirmDelete(item.media_ID)">
+                <span class="material-icons">delete</span>
+              </button>
             </div>
           </div>
         }

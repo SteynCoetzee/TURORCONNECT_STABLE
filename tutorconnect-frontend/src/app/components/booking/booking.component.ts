@@ -1,10 +1,27 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BookingService } from '../../services/booking.service';
-import { ModuleService } from '../../services/module.service';
+import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
-import { Module, BookingSlot } from '../../models/models';
+import { environment } from '../../../environments/environment';
+
+interface EnrolledModule {
+  module_Code: string;
+  module_Name: string;
+}
+
+interface AvailableSlot {
+  booking_Slot_ID: number;
+  slotDate: string;
+  slotTime: string;
+  session_Type: string;
+  location: string;
+  tutor_ID: number;
+  tutorName: string;
+  maxCapacity: number | null;
+  bookingCount: number;
+  remaining: number;
+}
 
 @Component({
   selector: 'app-booking',
@@ -14,122 +31,119 @@ import { Module, BookingSlot } from '../../models/models';
   styleUrl: './booking.component.css'
 })
 export class BookingComponent implements OnInit {
-  modules: Module[] = [];
-  slots: BookingSlot[] = [];
-  filteredSlots: BookingSlot[] = [];
+  enrolledModules: EnrolledModule[] = [];
+  allSlots: AvailableSlot[] = [];
+  filteredSlots: AvailableSlot[] = [];
 
   selectedModule = '';
-  selectedSessionType = '';
+  selectedFormat = '';   // 'One-on-One' | 'Group'
   selectedSlotId: number | null = null;
-  selectedLocation = '';
-  additionalNotes = '';
 
-  selectedDate: Date | null = null;
-  currentMonth: Date = new Date();
-  calendarDays: (Date | null)[] = [];
-
+  loadingModules = false;
+  loadingSlots = false;
   booking = false;
   successMessage = '';
   errorMessage = '';
 
-  sessionTypes = ['One-on-One', 'Group Session', 'Online', 'In-Person'];
-  locations = ['Campus Library', 'Room 101', 'Room 202', 'Online (Zoom)', 'Online (Teams)'];
+  private apiUrl = environment.apiUrl;
+  private userId = 0;
 
-  constructor(
-    private bookingService: BookingService,
-    private moduleService: ModuleService,
-    private authService: AuthService
-  ) {}
+  constructor(private http: HttpClient, private authService: AuthService) {}
 
   ngOnInit() {
-    this.moduleService.getModules().subscribe({ next: (d) => { this.modules = d; }, error: () => {} });
-    this.bookingService.getAvailableSlots().subscribe({ next: (d) => { this.slots = d; this.updateFilteredSlots(); }, error: () => {} });
-    this.buildCalendar(this.currentMonth);
+    this.userId = this.authService.getCurrentUserId() ?? 0;
+    this.loadEnrolledModules();
   }
 
-  updateFilteredSlots() {
-    this.filteredSlots = this.slots.filter(s => !s.is_Booked);
+  loadEnrolledModules() {
+    this.loadingModules = true;
+    this.http.get<any[]>(`${this.apiUrl}/enrollment/student/${this.userId}`).subscribe({
+      next: (data) => {
+        this.enrolledModules = data.map(e => ({
+          module_Code: e.module_Code,
+          module_Name: e.module_Name
+        }));
+        this.loadingModules = false;
+      },
+      error: () => { this.loadingModules = false; }
+    });
   }
 
-  getAvailableTimeSlots(): string[] {
-    return this.filteredSlots.map(s => `${s.slot_Time} (${s.session_Type})`);
+  onModuleChange() {
+    this.selectedFormat = '';
+    this.selectedSlotId = null;
+    this.allSlots = [];
+    this.filteredSlots = [];
+    if (!this.selectedModule) return;
+    this.loadingSlots = true;
+    this.http.get<AvailableSlot[]>(`${this.apiUrl}/BookingSlots/available/module/${this.selectedModule}`).subscribe({
+      next: (data) => { this.allSlots = data; this.loadingSlots = false; },
+      error: () => { this.loadingSlots = false; }
+    });
   }
 
-  buildCalendar(month: Date) {
-    this.calendarDays = [];
-    const year = month.getFullYear();
-    const m = month.getMonth();
-    const firstDay = new Date(year, m, 1).getDay();
-    const daysInMonth = new Date(year, m + 1, 0).getDate();
-
-    for (let i = 0; i < firstDay; i++) this.calendarDays.push(null);
-    for (let d = 1; d <= daysInMonth; d++) this.calendarDays.push(new Date(year, m, d));
+  onFormatChange() {
+    this.selectedSlotId = null;
+    if (!this.selectedFormat) { this.filteredSlots = []; return; }
+    this.filteredSlots = this.allSlots.filter(s =>
+      s.session_Type.toLowerCase().startsWith(this.selectedFormat.toLowerCase())
+    );
   }
 
-  prevMonth() {
-    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
-    this.buildCalendar(this.currentMonth);
+  selectSlot(id: number) {
+    this.selectedSlotId = this.selectedSlotId === id ? null : id;
   }
 
-  nextMonth() {
-    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
-    this.buildCalendar(this.currentMonth);
-  }
-
-  selectDate(day: Date | null) {
-    if (!day || day < new Date(new Date().setHours(0,0,0,0))) return;
-    this.selectedDate = day;
-  }
-
-  isSelected(day: Date | null): boolean {
-    if (!day || !this.selectedDate) return false;
-    return day.toDateString() === this.selectedDate.toDateString();
-  }
-
-  isToday(day: Date | null): boolean {
-    if (!day) return false;
-    return day.toDateString() === new Date().toDateString();
-  }
-
-  isPast(day: Date | null): boolean {
-    if (!day) return false;
-    return day < new Date(new Date().setHours(0,0,0,0));
+  getSelectedSlot(): AvailableSlot | undefined {
+    return this.filteredSlots.find(s => s.booking_Slot_ID === this.selectedSlotId);
   }
 
   submitBooking() {
-    if (!this.selectedModule || !this.selectedSessionType || !this.selectedSlotId) {
-      this.errorMessage = 'Please fill in all required fields.';
-      return;
-    }
-    const userId = this.authService.getCurrentUserId();
-    if (!userId) { this.errorMessage = 'Not authenticated.'; return; }
-
+    if (!this.selectedSlotId) { this.errorMessage = 'Please select a time slot.'; return; }
     this.booking = true;
     this.errorMessage = '';
-    this.bookingService.bookSession({ student_ID: userId, booking_Slot_ID: this.selectedSlotId }).subscribe({
+    this.http.post(`${this.apiUrl}/Bookings`, {
+      student_ID: this.userId,
+      booking_Slot_ID: this.selectedSlotId
+    }).subscribe({
       next: () => {
         this.booking = false;
         this.successMessage = 'Session booked successfully!';
         this.resetForm();
-        this.bookingService.getAvailableSlots().subscribe({ next: (d) => { this.slots = d; this.updateFilteredSlots(); } });
       },
       error: (err) => {
         this.booking = false;
-        this.errorMessage = err.error || 'Failed to book session. The slot may no longer be available.';
+        this.errorMessage = err?.error || 'Failed to book session.';
       }
     });
   }
 
   resetForm() {
     this.selectedModule = '';
-    this.selectedSessionType = '';
+    this.selectedFormat = '';
     this.selectedSlotId = null;
-    this.selectedLocation = '';
-    this.additionalNotes = '';
-    this.selectedDate = null;
+    this.allSlots = [];
+    this.filteredSlots = [];
   }
 
-  getMonthName(): string {
-    return this.currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  formatTime(t: string): string {
+    try {
+      const [h, m] = t.split(':').map(Number);
+      const d = new Date(); d.setHours(h, m);
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    } catch { return t; }
+  }
+
+  formatDate(d: string): string {
+    try {
+      return new Date(d + 'T00:00:00').toLocaleDateString('en-ZA', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+    } catch { return d; }
+  }
+
+  getSessionMode(sessionType: string): string {
+    const parts = sessionType.split('·');
+    return parts.length > 1 ? parts[1].trim() : sessionType;
   }
 }

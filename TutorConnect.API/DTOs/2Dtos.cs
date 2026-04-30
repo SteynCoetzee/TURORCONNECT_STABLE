@@ -5,6 +5,20 @@
         public string Module_Resource_Name { get; set; } = string.Empty;
         public string Module_Resource_Type_ID { get; set; } = string.Empty;
         public string Module_Code { get; set; } = string.Empty;
+        public string Resource_URL { get; set; } = string.Empty;
+        public string Folder_Name { get; set; } = string.Empty;
+    }
+
+    public class ResourceVisibilityDto
+    {
+        public bool Is_Visible { get; set; }
+    }
+
+    public class FolderVisibilityDto
+    {
+        public string Module_Code { get; set; } = string.Empty;
+        public string Folder_Name { get; set; } = string.Empty;
+        public bool Is_Visible { get; set; }
     }
 
     public class LogHoursCreateDto

@@ -84,7 +84,10 @@
         public DateOnly Slot_Date { get; set; }
         public TimeOnly Slot_Time { get; set; }
         public string Session_Type { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
         public int Tutor_ID { get; set; }
+        public int? Max_Capacity { get; set; }
+        public string? Module_Code { get; set; }
     }
 
     public class BookingCreateDto
@@ -93,11 +96,18 @@
         public int Booking_Slot_ID { get; set; }
     }
 
+    public class GradeSubmissionDto
+    {
+        public decimal? Grade { get; set; }
+        public string? Feedback { get; set; }
+    }
+
     public class AssignmentCreateDto
     {
         public string Assignment_Name { get; set; } = string.Empty;
         public DateTime Assignment_Date { get; set; }
         public string Module_Code { get; set; } = string.Empty;
+        public string Assignment_URL { get; set; } = string.Empty;
     }
 
     public class QuizCreateDto
@@ -105,8 +115,31 @@
         public string Quiz_Name { get; set; } = string.Empty;
         public string Quiz_Details { get; set; } = string.Empty;
         public DateTime Quiz_Date { get; set; }
-        public TimeSpan Start_Time { get; set; }
-        public TimeSpan End_Time { get; set; }
         public string Module_Code { get; set; } = string.Empty;
+    }
+
+    public class QuizQuestionSaveDto
+    {
+        public string Question_Text { get; set; } = string.Empty;
+        public int Question_Order { get; set; }
+        public List<QuizOptionSaveDto> Options { get; set; } = new();
+    }
+
+    public class QuizOptionSaveDto
+    {
+        public string Option_Text { get; set; } = string.Empty;
+        public bool Is_Correct { get; set; }
+    }
+
+    public class QuizSubmitDto
+    {
+        public int Student_ID { get; set; }
+        public List<StudentAnswerDto> Answers { get; set; } = new();
+    }
+
+    public class StudentAnswerDto
+    {
+        public int Question_ID { get; set; }
+        public int Option_ID { get; set; }
     }
 }
