@@ -78,12 +78,25 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// ── Seed hardcoded admin account ─────────────────────────────────────────────
+// ── Seed roles + hardcoded admin account ─────────────────────────────────────
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    const string adminEmail = "TutorConnect00@gmail.com";
 
+    // Seed User_Roles if the table is empty (fresh database)
+    if (!db.User_Roles.Any())
+    {
+        db.User_Roles.AddRange(
+            new User_Role { User_Role_ID = 1, User_Role_Name = "Admin" },
+            new User_Role { User_Role_ID = 2, User_Role_Name = "Tutor" },
+            new User_Role { User_Role_ID = 3, User_Role_Name = "Student" },
+            new User_Role { User_Role_ID = 4, User_Role_Name = "AW-Tutor" }
+        );
+        db.SaveChanges();
+    }
+
+    // Seed hardcoded admin user
+    const string adminEmail = "TutorConnect00@gmail.com";
     if (!db.Users.Any(u => u.Email == adminEmail))
     {
         db.Users.Add(new User
@@ -92,7 +105,7 @@ using (var scope = app.Services.CreateScope())
             LastName     = "ADMIN",
             Email        = adminEmail,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("TutorConnect123!"),
-            User_Role_ID = 1,  // Admin role
+            User_Role_ID = 1,
             Phone        = "ADMIN",
             Address      = "ADMIN",
             Bio          = "System administrator account."
