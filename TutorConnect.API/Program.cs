@@ -87,10 +87,10 @@ using (var scope = app.Services.CreateScope())
     if (!db.User_Roles.Any())
     {
         db.User_Roles.AddRange(
-            new User_Role { User_Role_ID = 1, User_Role_Name = "Admin" },
-            new User_Role { User_Role_ID = 2, User_Role_Name = "Tutor" },
-            new User_Role { User_Role_ID = 3, User_Role_Name = "Student" },
-            new User_Role { User_Role_ID = 4, User_Role_Name = "AW-Tutor" }
+            new User_Role { User_Role_Name = "Admin" },
+            new User_Role { User_Role_Name = "Tutor" },
+            new User_Role { User_Role_Name = "Student" },
+            new User_Role { User_Role_Name = "AW-Tutor" }
         );
         db.SaveChanges();
     }
@@ -99,13 +99,14 @@ using (var scope = app.Services.CreateScope())
     const string adminEmail = "TutorConnect00@gmail.com";
     if (!db.Users.Any(u => u.Email == adminEmail))
     {
+        var adminRoleId = db.User_Roles.First(r => r.User_Role_Name == "Admin").User_Role_ID;
         db.Users.Add(new User
         {
             FirstName    = "ADMIN",
             LastName     = "ADMIN",
             Email        = adminEmail,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("TutorConnect123!"),
-            User_Role_ID = 1,
+            User_Role_ID = adminRoleId,
             Phone        = "ADMIN",
             Address      = "ADMIN",
             Bio          = "System administrator account."
