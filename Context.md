@@ -21,3 +21,5 @@ The @DOWLOAD ERROR.png this is the latest screenshot arround the dowloading, it 
 Push the whole thing here please https://github.com/SteynCoetzee/TURORCONNECT_STABLE
 Smith’s Tutoring is a world of academic consultants, which has industry experience and has a big love for academia. They provide tutoring, specific tailored services to students needs across the EMS, EBIT, BSC, Mathematics and Engineering Faculties. Their services are not only conducted in the University of Pretoria alone, but they have also rendered services to students in Stellenbosch University, University of Cape Town and The Witwatersrand University. The Head of Innovation, Kwanda Camane, a Data engineer, carried the company alone for 4 years, however there was room for more growth and many people wanted to collaborate and the company has expanded from thenceforth.
 Make the scrolling down and everything look more fancy please
+St logo stay when the bar copalses
+Colaps bar button 
